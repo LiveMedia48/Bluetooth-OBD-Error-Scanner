@@ -13,6 +13,8 @@ import sys
 import time
 from typing import Optional
 
+from dtc_database import lookup_code
+
 try:
     import serial
     from serial.tools import list_ports
@@ -207,12 +209,33 @@ def main() -> int:
             print(f"Adapter response: {raw}")
         for code in codes:
             print(f"\n{code}")
-            if code in DTC_DESCRIPTIONS:
+            records = lookup_code(code, market="IN")
+            if records:
+                for record in records:
+                    print(f"Meaning: {record['description']}")
+                    print(f"System: {record.get('system', 'Not specified')}")
+                    print(f"Verification: {record.get('verification_status', 'community_review_required')}")
+                    scope = record.get("vehicle_scope", {})
+                    makes = scope.get("make", ["*"])
+                    models = scope.get("model", ["*"])
+                    print(f"Vehicle scope: {', '.join(makes)} / {', '.join(models)}")
+                    for cause in record.get("causes", []):
+                        print(f"Possible cause: {cause}")
+                    for symptom in record.get("symptoms", []):
+                        print(f"Possible symptom: {symptom}")
+                    for check in record.get("checks", []):
+                        print(f"Check: {check}")
+                    for repair in record.get("repair_guidance", []):
+                        print(f"Repair guidance: {repair}")
+                    for source in record.get("source", []):
+                        if isinstance(source, dict):
+                            print(f"Source: {source.get('title', 'Reference')} {source.get('url', '')}")
+            elif code in DTC_DESCRIPTIONS:
                 title, fix = DTC_DESCRIPTIONS[code]
                 print(f"Meaning: {title}")
                 print(f"Suggested checks: {fix}")
             else:
-                print("Meaning: Not in the built-in starter database. Do not guess; add a verified manufacturer/SAE description.")
+                print("Meaning: Not in the India DTC database. Do not guess; contribute a verified record.")
         print("\nNote: A DTC identifies a detected condition, not automatically a failed part. Verify with service information and measurements.")
         return 0
     except KeyboardInterrupt:
