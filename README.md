@@ -2,6 +2,51 @@
 
 A cross-platform OBD-II diagnostic project for compatible Bluetooth ELM327-style adapters. The intended workflow is to connect first, identify the adapter/protocol, read supported vehicle data and DTCs, then show code explanations and diagnostic checks.
 
+## India vehicle manufacturer and model catalogue
+
+- Catalogue file: `data/vehicle_catalog.json`
+- Catalogue browser: `vehicle_catalog.py`
+- Categories currently seeded: two-wheelers, passenger cars, three-wheelers, commercial vehicles and tractors.
+- Example: Bajaj → Pulsar 150 / Pulsar NS200 / Platina 100.
+
+The catalogue is a starter index, not a complete or year-by-year official Indian registration database. Model names are seeded from manufacturer product pages where available. Historical models, variants, regional versions and discontinued vehicles still need to be added and checked. The catalogue does not imply that every listed vehicle supports generic ELM327.
+
+List manufacturers and models:
+
+```bash
+python vehicle_catalog.py
+python vehicle_catalog.py --category two_wheeler
+python vehicle_catalog.py --category two_wheeler --make Bajaj
+```
+
+The scanner can also list them:
+
+```bash
+python obd_scanner.py --list-makes --category two_wheeler
+python obd_scanner.py --list-models Bajaj --category two_wheeler
+```
+
+Select a vehicle when scanning:
+
+```bash
+python obd_scanner.py --make Bajaj --model "Pulsar NS200" --year 2024
+python ble_obd_scanner.py --make Bajaj --model "Pulsar NS200" --year 2024
+```
+
+Vehicle selection is used to filter records that explicitly match the supplied make/model/year/engine. It does not identify a vehicle from a model name alone and does not manufacture missing manufacturer-specific codes.
+
+### India OBD applicability
+
+MoRTH's AIS-137 and Gazette notifications describe OBD requirements by vehicle category and implementation date. The Gazette's two-wheeler provisions distinguish OBD stages and monitoring items; this does **not** mean every two-wheeler can be scanned using any generic ELM327 dongle. Protocol, connector, ECU access and manufacturer-specific diagnostic support must be confirmed for each model/year/variant.
+
+References:
+- [MoRTH AIS-137](https://morth.gov.in/sites/default/files/ASI/AUTOMOTIVE%20_INDUSTRY_STANDARD.pdf)
+- [Gazette of India 2024](https://egazette.gov.in/WriteReadData/2024/251208.pdf)
+- [Bajaj official model range](https://www.bajajauto.com/bikes)
+- [Hero MotoCorp official motorcycles](https://m.heromotocorp.com/en-in/motorcycles.html)
+- [Honda 2Wheelers India](https://www.honda2wheelersindia.com/)
+- [TVS official vehicle range](https://www.tvsmotor.com/our-products/vehicles)
+
 ## India vehicle DTC database
 
 The project now includes an extensible JSON database structure intended for Indian-market vehicles and community contributions.
@@ -68,6 +113,14 @@ python -m unittest discover -s tests -v
 
 ## Run: Bluetooth Classic SPP
 
+Optional vehicle filters (use the exact manufacturer/model spelling from the catalogue):
+```bash
+python obd_scanner.py --list-makes --category two_wheeler
+python obd_scanner.py --list-models Bajaj --category two_wheeler
+python obd_scanner.py --make Bajaj --model "Pulsar NS200" --year 2024
+```
+
+
 ```bash
 python obd_scanner.py --list-ports
 python obd_scanner.py
@@ -80,6 +133,14 @@ Windows: `python obd_scanner.py --port COM5`
 Linux: `python obd_scanner.py --port /dev/rfcomm0`
 
 ## Run: Bluetooth Low Energy (BLE)
+
+Optional vehicle filters:
+```bash
+python ble_obd_scanner.py --list-makes --category two_wheeler
+python ble_obd_scanner.py --list-models Bajaj --category two_wheeler
+python ble_obd_scanner.py --make Bajaj --model "Pulsar NS200" --year 2024
+```
+
 
 ```bash
 python ble_obd_scanner.py
@@ -113,6 +174,8 @@ Native Android pairing, permissions and BLE app integration are not implemented 
 - VIN is attempted; vehicle details are not guessed when unavailable.
 - Pending/permanent DTCs, freeze-frame, live PIDs, manufacturer-specific module scans and code clearing are not implemented.
 - The database validator checks JSON structure, not technical truth. Every submitted record still needs source and human review.
+- The vehicle catalogue is a starter index and is not exhaustive. No manufacturer-specific DTC meanings are added without reliable vehicle-specific evidence.
+- Model selection filters matching database records; it cannot establish ECU compatibility or identify a model from VIN automatically yet.
 - A DTC indicates a detected condition; it does not prove a particular component has failed.
 - No physical vehicle/adapter testing is claimed yet.
 
