@@ -34,7 +34,7 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-## Run: Bluetooth Classic SPP
+## Run the automated tests\n\nRun the DTC decoder tests from the repository root:\n\n\`\`\`bash\npython -m unittest discover -s tests -v\n\`\`\`\n\n## Run: Bluetooth Classic SPP
 
 List serial ports:
 
