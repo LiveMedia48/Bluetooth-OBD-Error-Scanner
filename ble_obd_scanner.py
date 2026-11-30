@@ -121,15 +121,15 @@ async def run(args) -> int:
     else:
         print("Searching nearby BLE devices (turn on the OBD adapter first)...")
         found = await BleakScanner.discover(timeout=args.scan_seconds)
-        candidates = [(d, a) for d, a in found if d.name]
+        candidates = list(found)
         if not candidates:
-            print("No named BLE devices found. Check adapter power and Bluetooth permissions.")
+            print("No BLE devices found. Check adapter power and Bluetooth permissions.")
             return 2
-        for index, (dev, adv) in enumerate(candidates):
-            print(f"[{index}] {dev.name} | {dev.address} | RSSI {adv.rssi}")
+        for index, dev in enumerate(candidates):
+            print(f"[{index}] {dev.name or 'Unnamed BLE device'} | {dev.address}")
         try:
             selected = int(input("Select OBD adapter number: "))
-            device = candidates[selected][0]
+            device = candidates[selected]
         except (ValueError, IndexError):
             raise RuntimeError("Invalid BLE device selection.")
 
