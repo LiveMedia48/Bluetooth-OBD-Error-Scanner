@@ -91,6 +91,17 @@ class ELM327:
             if "?" in response:
                 raise RuntimeError(f"Adapter did not accept {cmd}: {response}")
 
+    def identify_adapter(self) -> dict[str, str]:
+        """Read standard ELM identification and protocol information."""
+        info = {}
+        for key, command in (("adapter", "ATI"), ("description", "AT@1"), ("protocol", "ATDP"), ("protocol_number", "ATDPN")):
+            try:
+                value = self.command(command, 0.4).replace(">", "").strip()
+                info[key] = value or "Not reported"
+            except Exception:
+                info[key] = "Not available"
+        return info
+
     def read_dtcs(self) -> tuple[list[str], str]:
         response = self.command("03", 1.0)
         if "NODATA" in response.upper():
@@ -130,23 +141,63 @@ def show_ports() -> None:
     for p in ports:
         print(f"  {p.device}  {p.description}")
 
+def auto_connect(baudrate: int) -> tuple[Optional[ELM327], Optional[str]]:
+    """Try OS-visible serial ports and accept the first responding ELM adapter."""
+    if list_ports is None:
+        print("Bluetooth adapter not detected: install pyserial first.")
+        return None, None
+    ports = list(list_ports.comports())
+    if not ports:
+        print("Bluetooth OBD adapter not found. Pair it in Bluetooth settings, then expose its SPP serial port.")
+        return None, None
+    print("Searching available serial ports for an OBD adapter...")
+    for item in ports:
+        candidate = item.device
+        print(f"Checking {candidate} ({item.description})...")
+        test = None
+        try:
+            test = ELM327(candidate, baudrate, timeout=1.2)
+            test.initialize()
+            identity = test.command("ATI", 0.5)
+            if "ELM" in identity.upper() or "OBD" in identity.upper():
+                print(f"OBD adapter detected on {candidate}: {identity}")
+                return test, candidate
+            test.close()
+        except Exception:
+            if test:
+                test.close()
+    print("No responding ELM327-compatible adapter found.")
+    print("Pair the adapter first and check that its Bluetooth SPP serial port is available.")
+    return None, None
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Read OBD-II fault codes from a paired Bluetooth ELM327 adapter.")
     parser.add_argument("--port", help="Serial port, e.g. COM5 or /dev/rfcomm0")
     parser.add_argument("--baud", type=int, default=38400, help="Serial baud rate (default: 38400)")
     parser.add_argument("--list-ports", action="store_true", help="List serial ports and exit")
+    parser.add_argument("--auto-connect", action="store_true", help="Search visible serial ports for a Bluetooth OBD adapter")
     args = parser.parse_args()
     if args.list_ports:
         show_ports()
         return 0
-    if not args.port:
-        parser.error("Bluetooth adapter serial port is required. Use --list-ports to find it.")
     scanner = None
     try:
-        print("Connecting to OBD adapter...")
-        scanner = ELM327(args.port, args.baud)
-        scanner.initialize()
-        print("Adapter connected. Requesting vehicle data...")
+        if args.port:
+            print(f"Connecting to Bluetooth OBD adapter on {args.port}...")
+            scanner = ELM327(args.port, args.baud)
+            scanner.initialize()
+        else:
+            scanner, detected_port = auto_connect(args.baud)
+            if scanner is None:
+                print("Scan stopped: connect/pair the Bluetooth OBD adapter, then run again.")
+                return 2
+        print("Bluetooth OBD adapter connected.")
+        adapter_info = scanner.identify_adapter()
+        print("\\n=== ADAPTER INFORMATION ===")
+        print(f"Adapter: {adapter_info.get('adapter', 'Unknown')}")
+        print(f"Description: {adapter_info.get('description', 'Unknown')}")
+        print(f"OBD protocol: {adapter_info.get('protocol', 'Unknown')} ({adapter_info.get('protocol_number', 'Unknown')})")
+        print("\\nRequesting vehicle data...")
         vin = scanner.read_vin()
         print(f"VIN: {vin if vin else 'Not provided by vehicle/adapter'}")
         codes, raw = scanner.read_dtcs()
