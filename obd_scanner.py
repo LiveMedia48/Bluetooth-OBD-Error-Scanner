@@ -193,11 +193,11 @@ def main() -> int:
                 return 2
         print("Bluetooth OBD adapter connected.")
         adapter_info = scanner.identify_adapter()
-        print("\\n=== ADAPTER INFORMATION ===")
+        print("\n=== ADAPTER INFORMATION ===")
         print(f"Adapter: {adapter_info.get('adapter', 'Unknown')}")
         print(f"Description: {adapter_info.get('description', 'Unknown')}")
         print(f"OBD protocol: {adapter_info.get('protocol', 'Unknown')} ({adapter_info.get('protocol_number', 'Unknown')})")
-        print("\\nRequesting vehicle data...")
+        print("\nRequesting vehicle data...")
         vin = scanner.read_vin()
         print(f"VIN: {vin if vin else 'Not provided by vehicle/adapter'}")
         codes, raw = scanner.read_dtcs()
