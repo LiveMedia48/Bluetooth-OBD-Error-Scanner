@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Bluetooth OBD-II ELM327 scanner core.
+
+The Bluetooth adapter must first be paired by the operating system and exposed
+as a serial port (Windows COMx, Linux /dev/rfcommX, or a Termux-accessible
+RFCOMM device). This module does not claim to pair every Android device itself.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import time
+from typing import Optional
+
+try:
+    import serial
+    from serial.tools import list_ports
+except ImportError:
+    serial = None
+    list_ports = None
+
+# SAE J2012 powertrain DTC descriptions. This is a starter subset; unknown
+# codes are still displayed and must not be guessed.
+DTC_DESCRIPTIONS = {
+    "P0100": ("Mass or Volume Air Flow Circuit", "Inspect the MAF wiring and connector; check for intake leaks and test the MAF sensor before replacing it."),
+    "P0101": ("Mass or Volume Air Flow Circuit Range/Performance", "Check the air filter, intake duct leaks, MAF contamination and wiring. Confirm readings before replacing parts."),
+    "P0115": ("Engine Coolant Temperature Sensor 1 Circuit", "Check coolant level only when safe and cold, then inspect ECT sensor wiring, connector and sensor resistance."),
+    "P0118": ("Engine Coolant Temperature Sensor 1 Circuit High", "Inspect for an open circuit, loose connector or damaged ECT wiring; test the sensor and circuit."),
+    "P0128": ("Coolant Thermostat (Coolant Temperature Below Thermostat Regulating Temperature)", "Check coolant level and temperature data; test the thermostat and ECT sensor before replacement."),
+    "P0130": ("O2 Sensor Circuit (Bank 1 Sensor 1)", "Inspect oxygen-sensor wiring and exhaust leaks; verify sensor signals and heater power."),
+    "P0171": ("System Too Lean (Bank 1)", "Check intake/vacuum leaks, fuel pressure, MAF readings and exhaust leaks. Diagnose before changing sensors."),
+    "P0172": ("System Too Rich (Bank 1)", "Check MAF readings, fuel pressure, injectors and purge system; confirm fuel trims."),
+    "P0300": ("Random/Multiple Cylinder Misfire Detected", "Check misfire counters, spark plugs, coils, injectors and compression. Avoid heavy driving if the engine is shaking."),
+    "P0301": ("Cylinder 1 Misfire Detected", "Inspect cylinder 1 spark plug, ignition coil, injector and compression; swap-test components only where appropriate."),
+    "P0302": ("Cylinder 2 Misfire Detected", "Inspect cylinder 2 spark plug, ignition coil, injector and compression."),
+    "P0303": ("Cylinder 3 Misfire Detected", "Inspect cylinder 3 spark plug, ignition coil, injector and compression."),
+    "P0304": ("Cylinder 4 Misfire Detected", "Inspect cylinder 4 spark plug, ignition coil, injector and compression."),
+    "P0420": ("Catalyst System Efficiency Below Threshold (Bank 1)", "Check exhaust leaks, misfires, fuel trims and upstream/downstream O2 sensor data before condemning the catalytic converter."),
+    "P0440": ("Evaporative Emission System", "Inspect fuel cap, EVAP hoses, purge/vent valves and system leaks; perform an EVAP leak test."),
+    "P0455": ("Evaporative Emission System Leak Detected (Gross Leak)", "Check the fuel cap and EVAP hoses; use a smoke test to locate larger leaks."),
+    "P0500": ("Vehicle Speed Sensor", "Inspect vehicle-speed sensor wiring/connectors and compare wheel-speed or transmission data with scan data."),
+    "P0562": ("System Voltage Low", "Test battery state, charging voltage, alternator output, terminals and grounds."),
+    "P0700": ("Transmission Control System (MIL Request)", "This is a general transmission warning. Read manufacturer-specific transmission-module codes with a capable scanner."),
+}
+
+def decode_dtc_bytes(data: bytes) -> list[str]:
+    """Decode ISO 15031/SAE two-byte DTC pairs from an ELM response."""
+    codes: list[str] = []
+    # ELM output may contain headers/spaces; caller strips protocol text.
+    values = list(data)
+    for i in range(0, len(values) - 1, 2):
+        a, b = values[i], values[i + 1]
+        if a == 0 and b == 0:
+            continue
+        prefix = "PCBU"[(a >> 6) & 0x03]
+        digit1 = (a >> 4) & 0x03
+        code = f"{prefix}{digit1:X}{a & 0x0F:X}{b:02X}"
+        if re.fullmatch(r"[PCBU][0-3][0-9A-F]{3}", code):
+            codes.append(code)
+    return codes
+
+def clean_hex_response(response: str) -> bytes:
+    text = response.upper().replace("SEARCHING...", "").replace("BUS INIT: OK", "")
+    text = re.sub(r"\b(?:[0-9A-F]{3,8})\b", " ", text) if False else text
+    # Remove ELM prompts, spaces and non-hex protocol messages.
+    text = text.replace(">", " ")
+    tokens = re.findall(r"(?<![A-Z])[0-9A-F]{2}(?![A-Z])", text)
+    return bytes(int(token, 16) for token in tokens)
+
+class ELM327:
+    def __init__(self, port: str, baudrate: int = 38400, timeout: float = 2.0):
+        if serial is None:
+            raise RuntimeError("pyserial is missing. Install it with: python -m pip install -r requirements.txt")
+        self.connection = serial.Serial(port, baudrate=baudrate, timeout=timeout, write_timeout=timeout)
+
+    def close(self) -> None:
+        if self.connection and self.connection.is_open:
+            self.connection.close()
+
+    def command(self, command: str, wait: float = 0.25) -> str:
+        self.connection.reset_input_buffer()
+        self.connection.write((command + "\r").encode("ascii"))
+        self.connection.flush()
+        time.sleep(wait)
+        return self.connection.read_until(b">").decode("ascii", errors="replace").strip()
+
+    def initialize(self) -> None:
+        for cmd in ("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"):
+            response = self.command(cmd, 1.0 if cmd == "ATZ" else 0.25)
+            if "?" in response:
+                raise RuntimeError(f"Adapter did not accept {cmd}: {response}")
+
+    def read_dtcs(self) -> tuple[list[str], str]:
+        response = self.command("03", 1.0)
+        if "NODATA" in response.upper():
+            return [], response
+        raw = clean_hex_response(response)
+        # 43 is the positive response to mode 03. Ignore bytes before it.
+        try:
+            start = raw.index(0x43) + 1
+            raw = raw[start:]
+        except ValueError:
+            if "UNABLE TO CONNECT" in response.upper() or "CAN ERROR" in response.upper():
+                raise RuntimeError(f"Vehicle did not respond to DTC request: {response}")
+            return [], response
+        return decode_dtc_bytes(raw), response
+
+    def read_vin(self) -> Optional[str]:
+        response = self.command("0902", 1.5)
+        # VIN response payload starts with 49 02; ASCII bytes follow.
+        raw = clean_hex_response(response)
+        try:
+            start = next(i for i in range(len(raw) - 1) if raw[i:i+2] == b"\x49\x02") + 2
+        except StopIteration:
+            return None
+        vin = bytes(x for x in raw[start:] if 0x20 <= x <= 0x7E).decode("ascii", errors="ignore")
+        vin = re.sub(r"[^A-HJ-NPR-Z0-9]", "", vin)
+        return vin[:17] if len(vin) >= 17 else None
+
+def show_ports() -> None:
+    if list_ports is None:
+        print("Install pyserial first: python -m pip install -r requirements.txt")
+        return
+    ports = list(list_ports.comports())
+    if not ports:
+        print("No serial ports found. Pair the OBD adapter in Bluetooth settings first.")
+        return
+    print("Available serial ports:")
+    for p in ports:
+        print(f"  {p.device}  {p.description}")
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Read OBD-II fault codes from a paired Bluetooth ELM327 adapter.")
+    parser.add_argument("--port", help="Serial port, e.g. COM5 or /dev/rfcomm0")
+    parser.add_argument("--baud", type=int, default=38400, help="Serial baud rate (default: 38400)")
+    parser.add_argument("--list-ports", action="store_true", help="List serial ports and exit")
+    args = parser.parse_args()
+    if args.list_ports:
+        show_ports()
+        return 0
+    if not args.port:
+        parser.error("Bluetooth adapter serial port is required. Use --list-ports to find it.")
+    scanner = None
+    try:
+        print("Connecting to OBD adapter...")
+        scanner = ELM327(args.port, args.baud)
+        scanner.initialize()
+        print("Adapter connected. Requesting vehicle data...")
+        vin = scanner.read_vin()
+        print(f"VIN: {vin if vin else 'Not provided by vehicle/adapter'}")
+        codes, raw = scanner.read_dtcs()
+        print("\n=== DIAGNOSTIC TROUBLE CODES ===")
+        if not codes:
+            print("No confirmed Mode 03 codes returned (or this adapter/vehicle did not provide a decodable response).")
+            print(f"Adapter response: {raw}")
+        for code in codes:
+            print(f"\n{code}")
+            if code in DTC_DESCRIPTIONS:
+                title, fix = DTC_DESCRIPTIONS[code]
+                print(f"Meaning: {title}")
+                print(f"Suggested checks: {fix}")
+            else:
+                print("Meaning: Not in the built-in starter database. Do not guess; add a verified manufacturer/SAE description.")
+        print("\nNote: A DTC identifies a detected condition, not automatically a failed part. Verify with service information and measurements.")
+        return 0
+    except KeyboardInterrupt:
+        print("\nScan cancelled.")
+        return 130
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if scanner:
+            scanner.close()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
