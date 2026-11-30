@@ -9,7 +9,7 @@ A cross-platform OBD-II diagnostic project for compatible Bluetooth ELM327-style
 - Initializes the adapter and requests Mode 03 stored trouble codes.
 - Attempts to read the VIN using Mode 09 PID 02.
 - Shows verified starter explanations for a small set of common DTCs.
-- Unknown codes are shown without inventing a meaning.
+- Unknown codes are shown without inventing a meaning.\n\n**Phase 2 – Bluetooth serial auto-detection (starter):**\n- When no `--port` is supplied, the program checks OS-visible serial ports for an ELM327-compatible adapter.\n- Reads adapter identification (`ATI`, `AT@1`) and selected OBD protocol (`ATDP`, `ATDPN`).\n- If no adapter responds, it stops and asks the user to pair/connect the adapter and expose its serial port.
 
 This is an initial working core, not yet the complete cross-platform Bluetooth application.
 
@@ -74,7 +74,7 @@ python obd_scanner.py --port /dev/rfcomm0 --baud 9600
 
 ## Roadmap
 
-1. Bluetooth discovery, pairing/connect workflow and adapter capability detection (SPP and BLE).
+1. Native Bluetooth discovery/pairing and BLE transport support (not yet implemented by this serial/SPP phase).
 2. Cross-platform transport layer: Windows, Linux and Android/Termux-specific support.
 3. More OBD services: pending/permanent DTCs, freeze-frame and live PIDs.
 4. Vehicle identification using VIN and ECU responses, with clear confidence/unknown states.
