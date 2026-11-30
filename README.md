@@ -1,84 +1,113 @@
 # Bluetooth OBD Error Scanner
 
-A cross-platform OBD-II diagnostic project for compatible Bluetooth ELM327-style adapters. The goal is to connect to the adapter first, read supported vehicle identification data and diagnostic trouble codes (DTCs), then explain each code and verified troubleshooting steps.
+A cross-platform OBD-II diagnostic project for compatible Bluetooth ELM327-style adapters. The intended workflow is: connect to the adapter first, identify the adapter/protocol, request supported vehicle data and DTCs, then show verified explanations and diagnostic checks.
 
-## Current development status
+## Current implementation
 
-**Phase 1 – Python OBD-II core (starter):**
-- Communicates with an ELM327-compatible adapter exposed as a serial port by the operating system.
-- Initializes the adapter and requests Mode 03 stored trouble codes.
-- Attempts to read the VIN using Mode 09 PID 02.
-- Shows verified starter explanations for a small set of common DTCs.
-- Unknown codes are shown without inventing a meaning.\n\n**Phase 2 – Bluetooth serial auto-detection (starter):**\n- When no `--port` is supplied, the program checks OS-visible serial ports for an ELM327-compatible adapter.\n- Reads adapter identification (`ATI`, `AT@1`) and selected OBD protocol (`ATDP`, `ATDPN`).\n- If no adapter responds, it stops and asks the user to pair/connect the adapter and expose its serial port.
+### 1. Bluetooth Classic SPP (Python)
+- `obd_scanner.py` communicates with an ELM327-compatible adapter exposed by the OS as a serial port.
+- Automatically probes visible serial ports when `--port` is omitted.
+- Reads adapter identification and protocol information.
+- Requests stored Mode 03 DTCs and attempts VIN retrieval through Mode 09 PID 02.
+- Includes a small starter DTC knowledge base. Unknown codes are displayed without fabricated meanings.
 
-This is an initial working core, not yet the complete cross-platform Bluetooth application.
+### 2. Bluetooth Low Energy (BLE GATT) (Python)
+- `ble_obd_scanner.py` scans nearby BLE devices and lets the user select one, or accepts a device address/name.
+- Connects over GATT and looks for a usable write/notify characteristic pair.
+- Recognizes the standard Nordic UART UUID pair when those exact characteristics are present.
+- Supports adapters with other GATT layouts when their write and notify UUIDs are supplied manually.
+- Uses the same DTC decoder and starter explanations as the SPP scanner.
 
-## Supported connection approach
-
-The Bluetooth adapter must be paired and exposed as a serial connection first:
-
-| Environment | Typical serial port |
-|---|---|
-| Windows | `COMx` |
-| Linux | `/dev/rfcomm0` |
-| Termux / Android | Only if the Android device and Termux setup expose an RFCOMM serial device to the process |
-
-Bluetooth Classic SPP and Bluetooth Low Energy (BLE) are different transports. This first core targets serial/SPP adapters. BLE support and native Android Bluetooth pairing are planned as separate platform modules. Termux does not provide universal Bluetooth RFCOMM access on every Android device; compatibility must be verified on the actual phone and adapter.
+**Important:** BLE adapters do not all use the same GATT service/characteristic UUIDs or the same ELM command protocol. The BLE module cannot guarantee compatibility with every adapter. Some adapters are Bluetooth Classic only; some use proprietary BLE protocols.
 
 ## Requirements
 
 - Python 3.10+
-- A compatible OBD-II vehicle
-- A Bluetooth OBD-II adapter that supports ELM327-style commands over Bluetooth Classic SPP
-- Bluetooth paired in the operating system and a serial port assigned
+- A vehicle with a supported OBD-II diagnostic interface
+- An ELM327-compatible Bluetooth adapter
+- For SPP: Bluetooth paired by the operating system and exposed as a serial port
+- For BLE: a BLE adapter that exposes ELM-style commands through a GATT write/notify characteristic pair
 
-## Install
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-## Find the serial port
+## Run: Bluetooth Classic SPP
+
+List serial ports:
 
 ```bash
 python obd_scanner.py --list-ports
 ```
 
-## Run a scan
+Automatic serial-port detection:
 
-Windows example:
+```bash
+python obd_scanner.py
+```
 
+Specify the port manually:
+
+Windows:
 ```bash
 python obd_scanner.py --port COM5
 ```
 
-Linux example:
-
+Linux:
 ```bash
 python obd_scanner.py --port /dev/rfcomm0
 ```
 
-Use the actual port shown on your system. The baud rate defaults to 38400; some adapters require another rate:
+## Run: Bluetooth Low Energy (BLE)
+
+Scan nearby BLE devices and select the OBD adapter:
 
 ```bash
-python obd_scanner.py --port /dev/rfcomm0 --baud 9600
+python ble_obd_scanner.py
 ```
 
-## Important diagnostic notes
+Connect to a known BLE address/name:
 
-- A Bluetooth connection alone does not guarantee that an adapter supports all OBD-II commands.
-- VIN and vehicle details are displayed only when the vehicle/ECU supplies them. Exact make/model/engine identification may require manufacturer-specific data and cannot be guaranteed from every adapter.
-- OBD-II DTCs identify detected conditions; they do not prove that a particular component has failed. Follow the checks shown and confirm with measurements/service information.
-- This version reads stored Mode 03 codes only. Pending/permanent codes, live sensor data, freeze-frame data, manufacturer-specific modules, and code clearing are not implemented yet.
-- Do not clear codes as a substitute for diagnosing the cause. Code clearing will be added only with an explicit confirmation step.
+```bash
+python ble_obd_scanner.py --address "DEVICE_ADDRESS"
+```
+
+If automatic GATT characteristic selection is ambiguous, obtain the adapter's GATT profile and provide both UUIDs:
+
+```bash
+python ble_obd_scanner.py --address "DEVICE_ADDRESS" --write-uuid "WRITE_CHARACTERISTIC_UUID" --notify-uuid "NOTIFY_CHARACTERISTIC_UUID"
+```
+
+Do not guess UUIDs. They must match the adapter's actual GATT profile.
+
+## Platform notes
+
+| Platform | SPP scanner | BLE scanner |
+|---|---|---|
+| Windows | Supported when the paired adapter exposes a COM port | Supported by Bleak where the Windows Bluetooth stack and adapter permit GATT access |
+| Linux | Supported when paired/bound as an RFCOMM serial device | Supported by Bleak with BlueZ and the required permissions |
+| Android / Termux | Only when Android exposes an RFCOMM serial device accessible to Termux | Not guaranteed; Android BLE permissions and platform integration vary. A native Android app/bridge is the planned route for reliable phone support |
+
+Termux cannot be promised to support every Bluetooth Classic RFCOMM or BLE adapter. Android's native Bluetooth APIs are needed for dependable pairing, permission handling, and BLE operation across phone models. Native Android support is not yet implemented.
+
+## Diagnostic coverage and limitations
+
+- Current scan reads stored Mode 03 DTCs only.
+- VIN retrieval is attempted; VIN/make/model/engine details are shown only when supplied by the vehicle/ECU.
+- Pending and permanent DTCs, freeze-frame data, live sensor PIDs, manufacturer-specific modules, and code clearing are not implemented yet.
+- The built-in DTC list is a starter subset, not a complete global repair database.
+- A DTC identifies a detected condition; it does not prove that a specific component has failed. Follow vehicle-specific service information and confirm with measurements.
+- No physical vehicle/adapter test is claimed. Compatibility must be validated with the actual adapter and vehicle.
 
 ## Roadmap
 
-1. Native Bluetooth discovery/pairing and BLE transport support (not yet implemented by this serial/SPP phase).
-2. Cross-platform transport layer: Windows, Linux and Android/Termux-specific support.
-3. More OBD services: pending/permanent DTCs, freeze-frame and live PIDs.
-4. Vehicle identification using VIN and ECU responses, with clear confidence/unknown states.
-5. A verified DTC knowledge base with causes, symptoms, checks and repair guidance.
+1. Native Android Bluetooth discovery/pairing and BLE GATT app.
+2. Android-to-Python/shared diagnostic-core integration where practical.
+3. Pending/permanent DTCs, freeze-frame and live data.
+4. Broader verified generic and manufacturer-specific DTC knowledge base.
+5. Vehicle identification using VIN and ECU responses with explicit confidence/unknown states.
 6. Scan history and exportable diagnostic reports.
 
 ## License
