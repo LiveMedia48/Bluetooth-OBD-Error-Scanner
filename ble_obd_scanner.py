@@ -18,6 +18,7 @@ except ImportError:
     BleakScanner = None
 
 from obd_scanner import DTC_DESCRIPTIONS, clean_hex_response, decode_dtc_bytes
+from dtc_database import lookup_code
 
 
 class BleELM327:
@@ -160,12 +161,26 @@ async def run(args) -> int:
             print(f"Adapter response: {raw}")
         for code in codes:
             print(f"\n{code}")
-            if code in DTC_DESCRIPTIONS:
+            records = lookup_code(code, market="IN")
+            if records:
+                for record in records:
+                    print("Meaning:", record.get("description"))
+                    print("System:", record.get("system", "Not specified"))
+                    print("Verification:", record.get("verification_status", "community_review_required"))
+                    scope = record.get("vehicle_scope", {})
+                    print("Vehicle scope:", scope.get("make", ["*"]), "/", scope.get("model", ["*"]))
+                    for item in record.get("causes", []): print("Possible cause:", item)
+                    for item in record.get("symptoms", []): print("Possible symptom:", item)
+                    for item in record.get("checks", []): print("Check:", item)
+                    for item in record.get("repair_guidance", []): print("Repair guidance:", item)
+                    for source in record.get("source", []):
+                        if isinstance(source, dict): print("Source:", source.get("title", "Reference"), source.get("url", ""))
+            elif code in DTC_DESCRIPTIONS:
                 title, checks = DTC_DESCRIPTIONS[code]
                 print(f"Meaning: {title}")
                 print(f"Suggested checks: {checks}")
             else:
-                print("Meaning: Not in the built-in database; no unverified description is shown.")
+                print("Meaning: Not in the India DTC database; no unverified description is shown.")
         print("\nA code indicates a detected condition, not automatic proof of a failed part.")
         return 0
 
