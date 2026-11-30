@@ -1,0 +1,559 @@
+{
+  "database_name": "Live Media India Vehicle Catalogue",
+  "version": "0.1.0",
+  "market": "IN",
+  "status": "starter_catalog_not_exhaustive",
+  "warning": "Navigational starter catalogue only. It does not prove generic ELM327 support. Confirm model year, variant, ECU and protocol. Model ranges change over time.",
+  "categories": {
+    "two_wheeler": {
+      "Bajaj": [
+        "Pulsar 125",
+        "Pulsar 150",
+        "Pulsar 220F",
+        "Pulsar NS125",
+        "Pulsar NS160",
+        "Pulsar NS200",
+        "Pulsar N160",
+        "Pulsar N250",
+        "Pulsar RS200",
+        "Pulsar NS400Z",
+        "Platina 100",
+        "Platina 110",
+        "CT 110X",
+        "Dominar 250",
+        "Dominar 400",
+        "Avenger 220 Cruise",
+        "Avenger 220 Street",
+        "Freedom 125"
+      ],
+      "Hero MotoCorp": [
+        "Splendor+",
+        "Splendor+ XTEC",
+        "HF Deluxe",
+        "HF 100",
+        "Passion+",
+        "Glamour",
+        "Glamour X",
+        "Super Splendor XTEC",
+        "Xtreme 125R",
+        "Xtreme 160R",
+        "Xtreme 160R 4V",
+        "Xpulse 200 4V",
+        "Xpulse 210",
+        "Karizma XMR",
+        "Xoom 110",
+        "Xoom 125",
+        "Xoom 160",
+        "Destini 125",
+        "Pleasure+"
+      ],
+      "Honda": [
+        "Shine 100",
+        "Shine 100 DX",
+        "Livo",
+        "Shine 125",
+        "SP125",
+        "CB125 Hornet",
+        "Unicorn",
+        "SP160",
+        "Hornet 2.0",
+        "NX200",
+        "Activa 110",
+        "Activa 125",
+        "Dio 110",
+        "Dio 125",
+        "Activa e:",
+        "QC1",
+        "CB350",
+        "H'ness CB350",
+        "CB350RS",
+        "CB300F",
+        "CB300R",
+        "NX500",
+        "XL750 Transalp",
+        "Gold Wing Tour"
+      ],
+      "TVS": [
+        "Apache RTR 160",
+        "Apache RTR 160 4V",
+        "Apache RTR 180",
+        "Apache RTR 200 4V",
+        "Apache RR 310",
+        "Apache RTR 310",
+        "Apache RTX",
+        "Ronin",
+        "Raider",
+        "Radeon",
+        "Sport",
+        "Star City+",
+        "Jupiter",
+        "Jupiter 125",
+        "Ntorq 125",
+        "Ntorq 150",
+        "Zest 110",
+        "XL100",
+        "iQube",
+        "TVS X",
+        "Orbiter"
+      ],
+      "Royal Enfield": [
+        "Hunter 350",
+        "Classic 350",
+        "Bullet 350",
+        "Meteor 350",
+        "Guerrilla 450",
+        "Himalayan 450",
+        "Interceptor 650",
+        "Continental GT 650",
+        "Super Meteor 650",
+        "Shotgun 650",
+        "Bear 650"
+      ],
+      "Suzuki": [
+        "Access 125",
+        "Burgman Street",
+        "Avenis 125",
+        "Gixxer",
+        "Gixxer SF",
+        "Gixxer 250",
+        "Gixxer SF 250",
+        "V-Strom SX",
+        "Hayabusa"
+      ],
+      "Yamaha": [
+        "FZ-S FI",
+        "FZ-X",
+        "R15",
+        "MT-15",
+        "Fascino 125 Fi Hybrid",
+        "RayZR 125 Fi Hybrid",
+        "Aerox 155"
+      ],
+      "KTM": [
+        "Duke 125",
+        "Duke 200",
+        "Duke 250",
+        "Duke 390",
+        "RC 200",
+        "RC 390",
+        "Adventure 250",
+        "Adventure 390"
+      ],
+      "Ather Energy": [
+        "Rizta",
+        "450S",
+        "450X"
+      ],
+      "Ola Electric": [
+        "S1 X",
+        "S1 Pro",
+        "S1 Air",
+        "Roadster"
+      ],
+      "Ampere": [
+        "Magnus EX",
+        "Primus",
+        "Nexus"
+      ],
+      "Mahindra": [
+        "Mojo",
+        "Gusto",
+        "Centuro"
+      ],
+      "Piaggio": [
+        "Aprilia SR 125",
+        "Aprilia SR 160",
+        "Aprilia SXR 125",
+        "Aprilia SXR 160",
+        "Vespa 125",
+        "Vespa 150"
+      ],
+      "Jawa Yezdi": [
+        "Jawa 42",
+        "Jawa 350",
+        "Perak",
+        "42 Bobber",
+        "Yezdi Adventure",
+        "Yezdi Roadster",
+        "Yezdi Scrambler"
+      ],
+      "Revolt Motors": [
+        "RV1",
+        "RV400"
+      ],
+      "BMW Motorrad": [
+        "G 310 R",
+        "G 310 GS",
+        "F 900 GS",
+        "R 1300 GS"
+      ],
+      "Triumph": [
+        "Speed 400",
+        "Scrambler 400 X",
+        "Thruxton 400",
+        "Speed T4"
+      ],
+      "Harley-Davidson": [
+        "X440",
+        "X440 T"
+      ]
+    },
+    "passenger_car": {
+      "Maruti Suzuki": [
+        "Alto K10",
+        "S-Presso",
+        "Celerio",
+        "Wagon R",
+        "Swift",
+        "Dzire",
+        "Baleno",
+        "Ignis",
+        "Fronx",
+        "Brezza",
+        "Grand Vitara",
+        "Ertiga",
+        "XL6",
+        "Jimny",
+        "Eeco",
+        "Invicto"
+      ],
+      "Hyundai": [
+        "Grand i10 Nios",
+        "i20",
+        "Aura",
+        "Exter",
+        "Venue",
+        "Creta",
+        "Verna",
+        "Alcazar",
+        "Tucson",
+        "Ioniq 5"
+      ],
+      "Tata": [
+        "Tiago",
+        "Tigor",
+        "Altroz",
+        "Punch",
+        "Nexon",
+        "Curvv",
+        "Harrier",
+        "Safari",
+        "Tiago EV",
+        "Nexon EV",
+        "Punch EV",
+        "Curvv EV"
+      ],
+      "Mahindra": [
+        "Bolero",
+        "Bolero Neo",
+        "Thar",
+        "Thar Roxx",
+        "Scorpio Classic",
+        "Scorpio-N",
+        "XUV 3XO",
+        "XUV 400",
+        "XUV 700",
+        "BE 6",
+        "XEV 9e"
+      ],
+      "Kia": [
+        "Sonet",
+        "Seltos",
+        "Carens",
+        "Carnival",
+        "EV6",
+        "EV9"
+      ],
+      "Toyota": [
+        "Glanza",
+        "Urban Cruiser Taisor",
+        "Rumion",
+        "Hyryder",
+        "Innova Crysta",
+        "Innova Hycross",
+        "Fortuner",
+        "Hilux",
+        "Camry",
+        "Vellfire"
+      ],
+      "Honda": [
+        "Amaze",
+        "City",
+        "Elevate"
+      ],
+      "Skoda": [
+        "Kylaq",
+        "Slavia",
+        "Kushaq",
+        "Kodiaq",
+        "Superb"
+      ],
+      "Volkswagen": [
+        "Virtus",
+        "Taigun",
+        "Tiguan"
+      ],
+      "Renault": [
+        "Kwid",
+        "Triber",
+        "Kiger"
+      ],
+      "Nissan": [
+        "Magnite",
+        "X-Trail"
+      ],
+      "MG": [
+        "Comet EV",
+        "Windsor EV",
+        "Astor",
+        "Hector",
+        "Gloster",
+        "ZS EV"
+      ],
+      "Citroen": [
+        "C3",
+        "C3 Aircross",
+        "Basalt",
+        "eC3"
+      ],
+      "Jeep": [
+        "Compass",
+        "Meridian",
+        "Wrangler",
+        "Grand Cherokee"
+      ],
+      "BYD": [
+        "Atto 3",
+        "Seal",
+        "eMax 7"
+      ],
+      "BMW": [
+        "2 Series Gran Coupe",
+        "3 Series",
+        "5 Series",
+        "X1",
+        "X3",
+        "X5",
+        "iX1",
+        "iX"
+      ],
+      "Mercedes-Benz": [
+        "A-Class Limousine",
+        "C-Class",
+        "E-Class",
+        "GLA",
+        "GLC",
+        "GLE",
+        "EQS",
+        "EQB"
+      ],
+      "Audi": [
+        "A4",
+        "A6",
+        "Q3",
+        "Q5",
+        "Q7",
+        "e-tron"
+      ]
+    },
+    "three_wheeler": {
+      "Bajaj": [
+        "RE Compact",
+        "Maxima C",
+        "Maxima X Wide",
+        "Maxima Z",
+        "Qute",
+        "WEGO C90",
+        "WEGO P50",
+        "WEGO P70",
+        "WEGO P90",
+        "Riki C4005",
+        "Riki P4005"
+      ],
+      "Piaggio": [
+        "Ape Xtra",
+        "Ape Auto",
+        "Ape E-City",
+        "Ape Xtra LDX"
+      ],
+      "TVS": [
+        "King Deluxe",
+        "King Duramax Plus",
+        "King EV Max",
+        "King Kargo",
+        "King Kargo HD EV",
+        "King Kargo HD CNG"
+      ],
+      "Mahindra": [
+        "Treo",
+        "Treo Zor",
+        "Alfa",
+        "Jeeto"
+      ],
+      "Atul": [
+        "Gemini",
+        "Shakti",
+        "Elite"
+      ],
+      "Omega Seiki Mobility": [
+        "Rage+",
+        "Stream"
+      ]
+    },
+    "commercial_vehicle": {
+      "Tata": [
+        "Ace",
+        "Intra V10",
+        "Intra V20",
+        "Intra V30",
+        "Yodha",
+        "407",
+        "709",
+        "1109",
+        "1512",
+        "1612",
+        "1918",
+        "2518",
+        "2818",
+        "Prima",
+        "Signa",
+        "Ultra",
+        "Starbus"
+      ],
+      "Ashok Leyland": [
+        "DOST",
+        "BADA DOST",
+        "Partner",
+        "Ecomet",
+        "Boss",
+        "AVTR",
+        "Viking",
+        "Oyster"
+      ],
+      "Eicher": [
+        "Pro 2049",
+        "Pro 2059",
+        "Pro 3015",
+        "Pro 6028",
+        "Skyline Pro"
+      ],
+      "Mahindra": [
+        "Jeeto",
+        "Supro",
+        "Bolero Pik-Up",
+        "Furio",
+        "Blazo X"
+      ],
+      "Force": [
+        "Traveller",
+        "Urbania",
+        "Trax",
+        "Gurkha"
+      ],
+      "BharatBenz": [
+        "1017",
+        "1217",
+        "1417",
+        "1917",
+        "2823",
+        "3528",
+        "1923C"
+      ],
+      "VE Commercial Vehicles": [
+        "Volvo FM",
+        "Volvo FH",
+        "Eicher Pro series"
+      ],
+      "Isuzu": [
+        "D-Max",
+        "S-CAB",
+        "S-CAB Z",
+        "MU-X"
+      ]
+    },
+    "tractor": {
+      "Mahindra": [
+        "JIVO",
+        "Yuvo",
+        "Arjun",
+        "NOVO",
+        "OJA"
+      ],
+      "Swaraj": [
+        "Swaraj 735 FE",
+        "Swaraj 744 FE",
+        "Swaraj 855 FE",
+        "Swaraj 963 FE"
+      ],
+      "Sonalika": [
+        "DI 35",
+        "DI 42",
+        "DI 50",
+        "Tiger series"
+      ],
+      "TAFE": [
+        "Massey Ferguson 1035 DI",
+        "Massey Ferguson 241 DI",
+        "Massey Ferguson 7250 DI"
+      ],
+      "Escorts Kubota": [
+        "Powertrac Euro",
+        "Farmtrac",
+        "Kubota MU series"
+      ],
+      "John Deere": [
+        "John Deere 5050D",
+        "John Deere 5310",
+        "John Deere 5405"
+      ],
+      "New Holland": [
+        "3630 TX",
+        "5620 TX",
+        "Excel series"
+      ],
+      "Kubota": [
+        "MU4501",
+        "MU5501",
+        "MU5702"
+      ]
+    }
+  },
+  "diagnostic_support_policy": {
+    "generic_elm327_support": "unknown_until_verified_per_model_year_variant",
+    "manufacturer_specific_ecu_scan": "requires_supported_protocol_and_vehicle_specific_interface",
+    "ev_diagnostics": "generic_engine_obd_does_not_cover_high_voltage_battery_or_bms",
+    "unsupported_vehicle_message": "This vehicle may not expose generic ELM327 OBD-II. Use a manufacturer-compatible diagnostic tool; no response does not mean no fault."
+  },
+  "sources": [
+    {
+      "title": "Bajaj Auto official motorcycle range",
+      "url": "https://www.bajajauto.com/bikes",
+      "used_for": "Bajaj model-name seed list"
+    },
+    {
+      "title": "Hero MotoCorp official motorcycles",
+      "url": "https://m.heromotocorp.com/en-in/motorcycles.html",
+      "used_for": "Hero model-name seed list"
+    },
+    {
+      "title": "Honda Motorcycle & Scooter India",
+      "url": "https://www.honda2wheelersindia.com/",
+      "used_for": "Honda model-name seed list"
+    },
+    {
+      "title": "TVS Motor official vehicles",
+      "url": "https://www.tvsmotor.com/our-products/vehicles",
+      "used_for": "TVS model-name seed list"
+    },
+    {
+      "title": "MoRTH AIS-137",
+      "url": "https://morth.gov.in/sites/default/files/ASI/AUTOMOTIVE%20_INDUSTRY_STANDARD.pdf",
+      "used_for": "Indian OBD regulatory context"
+    },
+    {
+      "title": "Gazette of India 2024",
+      "url": "https://egazette.gov.in/WriteReadData/2024/251208.pdf",
+      "used_for": "Two-wheeler OBD Stage I and Stage II-A regulatory requirements"
+    }
+  ]
+}
