@@ -19,6 +19,7 @@ except ImportError:
 
 from obd_scanner import DTC_DESCRIPTIONS, clean_hex_response, decode_dtc_bytes
 from dtc_database import lookup_code
+from vehicle_catalog import list_categories, list_makes, list_models, find_vehicle
 
 
 class BleELM327:
@@ -161,7 +162,7 @@ async def run(args) -> int:
             print(f"Adapter response: {raw}")
         for code in codes:
             print(f"\n{code}")
-            records = lookup_code(code, market="IN")
+            records = lookup_code(code, make=args.make, model=args.model, year=args.year, engine=args.engine, market="IN")
             if records:
                 for record in records:
                     print("Meaning:", record.get("description"))
@@ -191,7 +192,27 @@ def main():
     parser.add_argument("--scan-seconds", type=float, default=8.0)
     parser.add_argument("--write-uuid", help="GATT characteristic UUID used to write ELM commands")
     parser.add_argument("--notify-uuid", help="GATT characteristic UUID used for adapter responses")
+    parser.add_argument("--list-makes", action="store_true", help="List manufacturers in the India vehicle catalogue")
+    parser.add_argument("--list-models", metavar="MAKE", help="List catalogue models for a manufacturer")
+    parser.add_argument("--category", choices=list_categories(), help="Vehicle category for catalogue filtering")
+    parser.add_argument("--make", help="Vehicle manufacturer, e.g. Bajaj")
+    parser.add_argument("--model", help="Vehicle model, e.g. Pulsar NS200")
+    parser.add_argument("--year", help="Vehicle model/manufacture year")
+    parser.add_argument("--engine", help="Engine/fuel variant for exact database matching")
     args = parser.parse_args()
+    if args.list_makes:
+        for make_name in list_makes(args.category): print(make_name)
+        return 0
+    if args.list_models:
+        try:
+            for model_name in list_models(args.list_models, args.category): print(model_name)
+            return 0
+        except ValueError as exc:
+            parser.error(str(exc))
+    if args.model and not args.make:
+        parser.error("--model requires --make")
+    if args.make and args.model and not find_vehicle(args.make, args.model, args.category):
+        print("Warning: vehicle is not in the starter catalogue; no vehicle-specific database match will be assumed.")
     if bool(args.write_uuid) != bool(args.notify_uuid):
         parser.error("--write-uuid and --notify-uuid must be supplied together")
     try:
