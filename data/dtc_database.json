@@ -1,0 +1,656 @@
+{
+  "database_name": "Live Media India Vehicle DTC Database",
+  "database_version": "1.0.0",
+  "market": [
+    "IN"
+  ],
+  "notes": "Starter generic OBD-II records only. This is not a complete database of Indian vehicle models or manufacturer-specific modules.",
+  "codes": [
+    {
+      "code": "P0100",
+      "description": "Mass or Volume Air Flow Circuit",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect MAF wiring and connector; check intake leaks and test the MAF sensor before replacement."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0101",
+      "description": "Mass or Volume Air Flow Circuit Range/Performance",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check air filter, intake duct leaks, MAF contamination and wiring. Confirm readings before replacing parts."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0115",
+      "description": "Engine Coolant Temperature Sensor 1 Circuit",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "When engine is cold, check coolant level; inspect ECT sensor wiring, connector and sensor resistance."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0118",
+      "description": "Engine Coolant Temperature Sensor 1 Circuit High",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect for an open circuit, loose connector or damaged ECT wiring; test the sensor and circuit."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0128",
+      "description": "Coolant Thermostat (Coolant Temperature Below Thermostat Regulating Temperature)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check coolant level and temperature data; test thermostat and ECT sensor before replacement."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0130",
+      "description": "O2 Sensor Circuit (Bank 1 Sensor 1)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect oxygen-sensor wiring and exhaust leaks; verify sensor signals and heater power."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0171",
+      "description": "System Too Lean (Bank 1)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check intake/vacuum leaks, fuel pressure, MAF readings and exhaust leaks. Diagnose before changing sensors."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0172",
+      "description": "System Too Rich (Bank 1)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check MAF readings, fuel pressure, injectors and purge system; confirm fuel trims."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0300",
+      "description": "Random/Multiple Cylinder Misfire Detected",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check misfire counters, spark plugs, coils, injectors and compression. Avoid heavy driving if the engine is shaking."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0301",
+      "description": "Cylinder 1 Misfire Detected",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect cylinder 1 spark plug, ignition coil, injector and compression."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0302",
+      "description": "Cylinder 2 Misfire Detected",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect cylinder 2 spark plug, ignition coil, injector and compression."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0303",
+      "description": "Cylinder 3 Misfire Detected",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect cylinder 3 spark plug, ignition coil, injector and compression."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0304",
+      "description": "Cylinder 4 Misfire Detected",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect cylinder 4 spark plug, ignition coil, injector and compression."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0420",
+      "description": "Catalyst System Efficiency Below Threshold (Bank 1)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check exhaust leaks, misfires, fuel trims and upstream/downstream O2 sensor data before condemning the catalytic converter."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0440",
+      "description": "Evaporative Emission System",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect fuel cap, EVAP hoses, purge/vent valves and system leaks; perform an EVAP leak test."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0455",
+      "description": "Evaporative Emission System Leak Detected (Gross Leak)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Check fuel cap and EVAP hoses; use a smoke test to locate larger leaks."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0500",
+      "description": "Vehicle Speed Sensor",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Inspect vehicle-speed sensor wiring/connectors and compare wheel-speed or transmission data with scan data."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0562",
+      "description": "System Voltage Low",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "Test battery state, charging voltage, alternator output, terminals and grounds."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    },
+    {
+      "code": "P0700",
+      "description": "Transmission Control System (MIL Request)",
+      "system": "Powertrain",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "*"
+        ],
+        "model": [
+          "*"
+        ],
+        "year": [
+          "*"
+        ],
+        "engine": [
+          "*"
+        ],
+        "fuel": [
+          "*"
+        ]
+      },
+      "causes": [],
+      "symptoms": [],
+      "checks": [
+        "This is a general transmission warning. Read manufacturer-specific transmission-module codes with a capable scanner."
+      ],
+      "repair_guidance": [],
+      "verification_status": "generic_code_description_unverified_for_vehicle",
+      "source": [],
+      "notes": "Generic OBD-II description. Vehicle-specific diagnosis and applicability must be confirmed using manufacturer service information."
+    }
+  ]
+}
