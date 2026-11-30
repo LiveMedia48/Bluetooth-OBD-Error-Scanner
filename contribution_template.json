@@ -1,0 +1,57 @@
+{
+  "pack_name": "Example - replace with contributor and vehicle details",
+  "pack_version": "1.0.0",
+  "market": [
+    "IN"
+  ],
+  "contributor": "Your GitHub username",
+  "codes": [
+    {
+      "code": "Pxxxx",
+      "description": "Verified code description",
+      "system": "Engine / ABS / Airbag / Transmission / Body / Other",
+      "vehicle_scope": {
+        "market": [
+          "IN"
+        ],
+        "make": [
+          "Tata"
+        ],
+        "model": [
+          "Example model"
+        ],
+        "year": [
+          "2020",
+          "2021"
+        ],
+        "engine": [
+          "1.2 Petrol"
+        ],
+        "fuel": [
+          "Petrol"
+        ]
+      },
+      "causes": [
+        "Verified possible cause"
+      ],
+      "symptoms": [
+        "Observed symptom"
+      ],
+      "checks": [
+        "Specific diagnostic check"
+      ],
+      "repair_guidance": [
+        "Repair guidance from reliable service information"
+      ],
+      "verification_status": "community_review_required",
+      "source": [
+        {
+          "title": "Service manual / technical bulletin title",
+          "url": "https://example.com",
+          "accessed": "2026-12-01"
+        }
+      ],
+      "notes": "Include ECU/module name and diagnostic context where known."
+    }
+  ]
+}
