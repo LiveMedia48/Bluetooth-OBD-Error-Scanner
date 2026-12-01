@@ -38,7 +38,7 @@ class ELM327Client:
             raise ValueError("ELM command must contain only letters and digits")
         self.transport.write(normalized.encode("ascii") + self.config.line_ending)
         raw_bytes = self.transport.read_until(
-            self.config.prompt, timeout or self.config.command_timeout
+            self.config.prompt, self.config.command_timeout if timeout is None else timeout
         )
         raw = raw_bytes.decode("ascii", errors="replace").replace(">", "").strip()
         upper = raw.upper()
