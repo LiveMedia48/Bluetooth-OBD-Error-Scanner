@@ -180,6 +180,7 @@ def main() -> int:
     parser.add_argument("--baud", type=int, default=38400, help="Serial baud rate (default: 38400)")
     parser.add_argument("--list-ports", action="store_true", help="List serial ports and exit")
     parser.add_argument("--auto-connect", action="store_true", help="Search visible serial ports for a Bluetooth OBD adapter")
+    parser.add_argument("--clear", action="store_true", help="Request Mode 04 clear after scan; requires typing CLEAR")
     parser.add_argument("--list-makes", action="store_true", help="List manufacturers in the India vehicle catalogue")
     parser.add_argument("--list-models", metavar="MAKE", help="List catalogue models for a manufacturer")
     parser.add_argument("--category", choices=list_categories(), help="Vehicle category for catalogue filtering")
@@ -225,6 +226,22 @@ def main() -> int:
         vin = scanner.read_vin()
         print(f"VIN: {vin if vin else 'Not provided by vehicle/adapter'}")
         codes, raw = scanner.read_dtcs()
+        from obd_services import read_dtc_mode, read_supported_live_data, clear_dtcs
+        pending_codes, pending_raw = read_dtc_mode(scanner, "pending")
+        permanent_codes, permanent_raw = read_dtc_mode(scanner, "permanent")
+        print("\n=== PENDING DTCs (MODE 07) ===")
+        print(", ".join(pending_codes) if pending_codes else f"No pending codes returned: {pending_raw}")
+        print("\n=== PERMANENT DTCs (MODE 0A) ===")
+        print(", ".join(permanent_codes) if permanent_codes else f"No permanent codes returned: {permanent_raw}")
+        print("\n=== LIVE DATA (SUPPORTED MODE 01 PIDs) ===")
+        try:
+            live_data = read_supported_live_data(scanner)
+            for pid, (label, value, _raw_response) in live_data.items():
+                print(f"{label}: {value if value is not None else 'Unavailable'} (PID 0x{pid:02X})")
+            if not live_data:
+                print("No supported standard live PIDs were returned.")
+        except Exception as exc:
+            print(f"Live data unavailable: {exc}")
         print("\n=== DIAGNOSTIC TROUBLE CODES ===")
         if not codes:
             print("No confirmed Mode 03 codes returned (or this adapter/vehicle did not provide a decodable response).")
@@ -264,6 +281,12 @@ def main() -> int:
                 print(f"Suggested checks: {fix}")
             else:
                 print("Meaning: Not in the India DTC database. Do not guess; contribute a verified record.")
+        if args.clear:
+            print("\nWARNING: Mode 04 may erase diagnostic evidence and reset readiness monitors.")
+            if input("Type CLEAR to confirm: ").strip() == "CLEAR":
+                print("Clear request:", clear_dtcs(scanner))
+            else:
+                print("Clear request cancelled.")
         print("\nNote: A DTC identifies a detected condition, not automatically a failed part. Verify with service information and measurements.")
         return 0
     except KeyboardInterrupt:
