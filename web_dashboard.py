@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +25,56 @@ from obd_services import (
     read_live_pid,
     read_supported_live_data,
 )
+
+def _read_windows_connected_bluetooth() -> list[str]:
+    """Return names of Bluetooth Classic devices Windows reports as connected."""
+    script = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$null = [Windows.Devices.Bluetooth.BluetoothDevice, Windows.Devices.Bluetooth, ContentType=WindowsRuntime]
+$null = [Windows.Devices.Enumeration.DeviceInformation, Windows.Devices.Enumeration, ContentType=WindowsRuntime]
+function Wait-WinRT($operation) {
+    $resultType = $operation.GetType().GenericTypeArguments[0]
+    $method = [System.WindowsRuntimeSystemExtensions].GetMethods() |
+        Where-Object {
+            $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and
+            $_.GetParameters().Count -eq 1 -and
+            $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+        } | Select-Object -First 1
+    if (-not $method) { throw 'Could not resolve WinRT asynchronous operation.' }
+    $task = $method.MakeGenericMethod($resultType).Invoke($null, @($operation))
+    return $task.GetAwaiter().GetResult()
+}
+$selector = [Windows.Devices.Bluetooth.BluetoothDevice]::GetDeviceSelectorFromConnectionStatus(
+    [Windows.Devices.Bluetooth.BluetoothConnectionStatus]::Connected
+)
+$operation = [Windows.Devices.Enumeration.DeviceInformation]::FindAllAsync($selector)
+$devices = Wait-WinRT $operation
+$names = @($devices | ForEach-Object { if ($_.Name) { $_.Name } })
+ConvertTo-Json -InputObject $names -Compress
+"""
+    result = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=8,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise RuntimeError(detail or "Windows Bluetooth status query failed.")
+    output = result.stdout.strip()
+    if not output:
+        return []
+    decoded = json.loads(output)
+    if isinstance(decoded, str):
+        decoded = [decoded]
+    if not isinstance(decoded, list):
+        raise RuntimeError("Unexpected Windows Bluetooth status response.")
+    return sorted({str(name).strip() for name in decoded if str(name).strip()})
+
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
 HISTORY_LIMIT = 120
@@ -44,6 +95,12 @@ class DashboardSession:
         self.history: dict[int, list[dict[str, float | int]]] = {}
         self.state: dict[str, Any] = {
             "connected": False,
+            "bluetooth": {
+                "available": False,
+                "connected": False,
+                "devices": [],
+                "error": "Windows Bluetooth status has not been checked yet.",
+            },
             "connection_type": None,
             "port": None,
             "device_name": None,
@@ -59,7 +116,9 @@ class DashboardSession:
         }
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._monitor, daemon=True)
+        self._bluetooth_thread = threading.Thread(target=self._monitor_bluetooth, daemon=True)
         self._thread.start()
+        self._bluetooth_thread.start()
 
     @staticmethod
     def _unit_for_pid(pid: int) -> str:
@@ -181,6 +240,28 @@ class DashboardSession:
         with self.lock:
             return copy.deepcopy(self.state)
 
+    def _monitor_bluetooth(self) -> None:
+        """Poll Windows Bluetooth independently from the OBD ECU serial session."""
+        while not self._stop.is_set():
+            try:
+                devices = _read_windows_connected_bluetooth()
+                bluetooth_state = {
+                    "available": True,
+                    "connected": bool(devices),
+                    "devices": devices,
+                    "error": None,
+                }
+            except Exception as exc:
+                bluetooth_state = {
+                    "available": False,
+                    "connected": False,
+                    "devices": [],
+                    "error": str(exc)[:500],
+                }
+            with self.lock:
+                self.state["bluetooth"] = bluetooth_state
+            self._stop.wait(3.0)
+
     def _monitor(self) -> None:
         while not self._stop.is_set():
             started = time.monotonic()
@@ -213,6 +294,7 @@ class DashboardSession:
         self._stop.set()
         self.disconnect()
         self._thread.join(timeout=2)
+        self._bluetooth_thread.join(timeout=2)
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
