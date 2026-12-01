@@ -226,7 +226,7 @@ def main() -> int:
         vin = scanner.read_vin()
         print(f"VIN: {vin if vin else 'Not provided by vehicle/adapter'}")
         codes, raw = scanner.read_dtcs()
-        from obd_services import read_dtc_mode, read_supported_live_data, clear_dtcs
+        from obd_services import read_dtc_mode, read_supported_live_data, read_freeze_frame, clear_dtcs
         pending_codes, pending_raw = read_dtc_mode(scanner, "pending")
         permanent_codes, permanent_raw = read_dtc_mode(scanner, "permanent")
         print("\n=== PENDING DTCs (MODE 07) ===")
@@ -242,6 +242,15 @@ def main() -> int:
                 print("No supported standard live PIDs were returned.")
         except Exception as exc:
             print(f"Live data unavailable: {exc}")
+        print("\n=== FREEZE FRAME (MODE 02, FRAME 0) ===")
+        try:
+            freeze = read_freeze_frame(scanner, 0)
+            for pid, (label, value, _raw_response) in freeze.items():
+                print(f"{label}: {value if value is not None else 'Unavailable'} (PID 0x{pid:02X})")
+            if not freeze:
+                print("No freeze-frame data was returned for frame 0.")
+        except Exception as exc:
+            print(f"Freeze-frame data unavailable: {exc}")
         print("\n=== DIAGNOSTIC TROUBLE CODES ===")
         if not codes:
             print("No confirmed Mode 03 codes returned (or this adapter/vehicle did not provide a decodable response).")
