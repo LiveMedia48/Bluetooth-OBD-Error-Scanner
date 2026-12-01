@@ -23,7 +23,7 @@ USER_AGENT = "LiveMedia48-Bluetooth-OBD-Error-Scanner/1.0"
 
 def _valid_database(path: Path) -> bool:
     try:
-        with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as conn:
+        with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
             row = conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='dtc_definitions'"
             ).fetchone()
