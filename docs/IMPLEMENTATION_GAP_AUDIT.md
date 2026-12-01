@@ -141,7 +141,7 @@ The latest checklist supersedes earlier wording where it is more precise. Curren
 | MIT / Apache NOTICE distribution | **Needs audit** | Verify bundled upstream license texts and NOTICE obligations before packaging/release. |
 | pyproject / Ruff / mypy CI | **Missing** | No complete standardized Python build, lint, type-check and CI gate. |
 | Hardware smoke-test script | **Missing** | Add safe read-only tool with adapter, protocol, VIN, supported PID and DTC checks; destructive Mode 04 must not run automatically. |
-| MockTransport / golden fixtures / property tests | **Partial** | Basic fake transport tests exist; reusable MockTransport, replay fixtures, property-based coverage and protocol golden sessions are still needed. |
+| MockTransport / golden fixtures / property tests | **Partial** | Reusable MockTransport and one ELM command replay fixture now exist; broad protocol fixtures and property-based coverage remain. |
 | Physical hardware acceptance | **Blocked / unverified** | No real vehicle + adapter test evidence is recorded. |
 | Privacy / accessibility / i18n | **Missing** | Local-first data policy, export/delete controls, accessible UI and Malayalam/Hindi/English localization absent. |
 | VIN-based vehicle identification | **Partial / missing** | VIN request attempt exists; robust multi-frame VIN extraction, decoding and confidence-scored matching absent. |
