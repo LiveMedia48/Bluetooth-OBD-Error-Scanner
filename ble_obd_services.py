@@ -31,7 +31,7 @@ async def clear_dtcs(scanner: Any) -> str:
     upper = response.upper()
     if any(x in upper for x in ("?", "ERROR", "UNABLE", "CAN ERROR")):
         raise RuntimeError(f"ECU did not confirm clear-DTC request: {response}")
-    if b"\\x44" not in clean_hex_response(response) and "OK" not in upper:
+    if b"\x44" not in clean_hex_response(response) and "OK" not in upper:
         raise RuntimeError(f"Clear-DTC acknowledgement was not recognized: {response}")
     return response
 
