@@ -23,7 +23,7 @@ class FakeTransport:
 
 class CoreTests(unittest.TestCase):
     def test_response_classification(self):
-        transport = FakeTransport([b"NO DATA\\r>"])
+        transport = FakeTransport([b"NO DATA\r>"])
         client = ELM327Client(transport)
         self.assertEqual(client.command("010C").status, "no_data")
 
@@ -31,10 +31,10 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(decode_dtc_payload(bytes.fromhex("01 33"))[0].code, "P0133")
 
     def test_response_bytes_ignores_words(self):
-        self.assertEqual(response_bytes("SEARCHING...\\r41 0C 1A F8>"), bytes.fromhex("41 0C 1A F8"))
+        self.assertEqual(response_bytes("SEARCHING...\r41 0C 1A F8>"), bytes.fromhex("41 0C 1A F8"))
 
     def test_pid_bitmap(self):
-        transport = FakeTransport([ "41 00 80 00 00 00\\r>" ])
+        transport = FakeTransport([ "41 00 80 00 00 00\r>" ])
         client = ELM327Client(transport)
         self.assertEqual(supported_pid_bitmap(client, 0), {1})
 
