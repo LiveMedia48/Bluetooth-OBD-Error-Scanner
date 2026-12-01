@@ -69,3 +69,41 @@ These are **partial CLI integrations**, not a complete OBD core, GUI, dashboard,
 
 ## Acceptance and truthful claims
 A feature is complete only when implementation, automated tests and applicable hardware validation are recorded. Generic ELM327 does not guarantee access to ABS/SRS/TCM/BCM, active tests, manufacturer PIDs, or every Indian two-wheeler. Active tests require vehicle-specific support and safety confirmation. Never claim universal vehicle compatibility.
+
+
+## Supplied gap-list status — item-by-item
+
+This section maps each item from the project owner's checklist to the repository state. "Partial" means code exists but coverage and validation are incomplete.
+
+| Checklist item | Current status | Evidence / remaining work |
+|---|---|---|
+| Only stored Mode 03 DTCs | **Corrected / partial** | Mode 03 exists; Mode 07 and Mode 0A helpers also exist in SPP and BLE service modules. |
+| Pending / permanent DTC | **Partial** | Mode 07 and 0A request/decoding paths exist. Verify ECU support, negative responses and multi-ECU behavior. |
+| Freeze-frame data | **Partial** | Mode 02 common PID reads for frame 0 exist. Frame enumeration, multiple-frame selection and robust validation remain. |
+| Live PID data | **Partial** | Mode 01 bitmap discovery and a limited PID formula set exist. No continuous dashboard or broad validated PID registry. |
+| Manufacturer-specific module scan | **Missing** | No complete ABS/SRS/TCM/BCM or manufacturer diagnostic protocol implementation. |
+| Clear DTC | **Partial** | Mode 04 request and CLI confirmation exist. ECU acknowledgement and monitor-reset behavior vary; this is not a guaranteed clear operation. |
+| VIN / vehicle information | **Partial / unverified** | Mode 09 PID 02 VIN attempt exists. If ECU/adapter does not return a valid VIN, automatic vehicle identification is unavailable. |
+| Small generic built-in DTC database | **Known limitation** | Bundled JSON is a starter set; external source broadens definitions but does not provide verified repair instructions for every vehicle. |
+| Generic ELM327 and two-wheelers | **Unverified** | Compatibility is model/year/variant/ECU/connector/protocol specific. Do not claim all bikes work. |
+| Incomplete vehicle catalogue | **Known limitation** | Starter catalogue only; historical models, variants and year coverage need expansion and source review. |
+| Model selection does not prove ECU compatibility | **Known limitation** | Selection filters database records; it is not a live ECU handshake or compatibility certification. VIN decoding and verified protocol profiles remain. |
+| External DTC database needs first internet download | **Current behavior** | First lookup downloads the optional upstream database; local cache supports later offline lookup. Bundled fallback is available if download fails. |
+| External DTC model/year accuracy | **Known limitation** | Manufacturer/code labels do not prove exact model/year/engine fitment. |
+| Verified repair instructions absent | **Known limitation** | Generic diagnostic checks may exist, but source-verified vehicle-specific repair procedures are not complete. |
+| BLE UUID compatibility | **Partial** | BLE GATT discovery and a Nordic UART profile are supported; ambiguous layouts require explicit UUIDs. |
+| Native Android BLE / Termux | **Missing / platform-limited** | Python BLE CLI is not a native Android application. Termux BLE/SPP behavior depends on Android permissions and device support. Native Kotlin BluetoothSocket and BLE GATT app is still required for reliable Android support. |
+| Real vehicle / adapter testing | **Not verified** | No physical hardware test evidence is recorded. |
+| Community validator checks only JSON structure | **Known limitation** | Schema validation cannot prove a DTC meaning, source, vehicle applicability or repair procedure is technically correct. Review and evidence workflow is still needed. |
+| Trip analytics and live dashboard | **Not implemented** | Requirements exist, but no completed trip recorder, persistent analytics pipeline or interactive dashboard is delivered. |
+
+### Implementation order from this checklist
+
+1. **Stabilize the core:** fix and test ELM response parsing, transport timeouts, initialization, DTC decoding and supported PID bitmap handling; migrate SPP and BLE frontends to `obd_core`.
+2. **Close standard OBD gaps:** strengthen Mode 01/02/03/04/07/0A, add PID registry metadata, response validation, freeze-frame handling and tests.
+3. **Add transport reliability:** SPP and BLE adapters, UUID presets, session replay, ISO-TP and multi-ECU response handling.
+4. **Build native Android:** Kotlin SPP/BLE, permissions, connection UI and lifecycle-safe foreground trip recording.
+5. **Build data quality and user features:** VIN/profile confidence, sourced DTC packs, catalogue coverage, dashboard, trip analytics and maintenance logs.
+6. **Validate before claiming support:** CI tests plus documented hardware tests for each exact adapter + vehicle + year + variant + ECU combination.
+
+**Release gate:** No universal compatibility claim, no guaranteed repair instruction, and no "hardware tested" claim until the corresponding evidence is recorded.
