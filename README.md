@@ -93,6 +93,29 @@ The scanner loads JSON files from `community_db/` automatically. Contributors ca
 
 BLE adapters do not all use the same GATT UUIDs or ELM command protocol. Compatibility with every adapter is not guaranteed.
 
+## Expanded DTC definitions (automatic first-run download)
+
+The scanner now has an optional broad DTC definition source from
+[Wal33D/dtc-database](https://github.com/Wal33D/dtc-database), licensed under MIT.
+Its upstream README reports a dataset snapshot of 18,805 definition rows, 12,128
+unique codes, 9,415 generic definitions and 9,390 manufacturer-specific definitions
+across 33 manufacturers. Counts may change as upstream updates the dataset.
+
+On the first code lookup, `external_dtc_database.py` downloads the upstream
+SQLite database from its public raw GitHub file and validates that it contains
+the expected table and a substantial record count. It caches the file at
+`data/external/dtc_codes.db`; subsequent lookups use the local cache. An internet
+connection is required for the initial download. If download fails, the scanner
+falls back to the project's bundled JSON starter database and its built-in descriptions.
+
+Important: this is a much broader **code-definition** database, not a complete
+all-vehicle service database. Manufacturer labels are not exact model/year/engine
+compatibility. It does not supply verified repair procedures for every code and
+does not guarantee coverage of all Indian bikes, scooters, tractors, commercial
+vehicles or every ABS/SRS/ECU module. The scanner prints a caution for external
+results. Codes not found are never guessed. The upstream dataset and its license
+are credited in `THIRD_PARTY_DTC_DATABASE_LICENSE.txt`.
+
 ## Requirements and installation
 
 - Python 3.10+
