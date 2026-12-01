@@ -46,6 +46,7 @@ class DashboardSession:
             "connected": False,
             "connection_type": None,
             "port": None,
+            "device_name": None,
             "adapter": None,
             "vin": None,
             "protocol": None,
@@ -102,7 +103,7 @@ class DashboardSession:
         except ImportError:
             return []
 
-    def connect(self, port: str) -> dict[str, Any]:
+    def connect(self, port: str, device_name: str | None = None) -> dict[str, Any]:
         if not port or len(port) > 256:
             raise ValueError("A valid serial port is required.")
         candidate = ELM327(port, self.baudrate)
@@ -125,6 +126,7 @@ class DashboardSession:
                     "connected": True,
                     "connection_type": "Bluetooth Classic SPP / serial",
                     "port": port,
+                    "device_name": (device_name or "").strip()[:256] or info.get("adapter") or info.get("description") or port,
                     "adapter": info.get("adapter") or info.get("description"),
                     "vin": vin,
                     "protocol": info.get("protocol"),
@@ -147,6 +149,7 @@ class DashboardSession:
                 "connected": False,
                 "connection_type": None,
                 "port": None,
+                "device_name": None,
                 "live_data": [],
                 "history": {},
                 "last_update": None,
@@ -195,6 +198,7 @@ class DashboardSession:
                     except Exception as exc:
                         self.state["error"] = str(exc)
                         self.state["connected"] = False
+                        self.state["connection_type"] = None
                         try:
                             scanner.close()
                         finally:
@@ -263,7 +267,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("JSON request body must be an object.")
             if self.path == "/api/connect":
-                result = self.session.connect(str(payload.get("port", "")))
+                result = self.session.connect(str(payload.get("port", "")), str(payload.get("device_name", "")))
             elif self.path == "/api/disconnect":
                 result = self.session.disconnect()
             else:
