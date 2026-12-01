@@ -107,3 +107,68 @@ This section maps each item from the project owner's checklist to the repository
 6. **Validate before claiming support:** CI tests plus documented hardware tests for each exact adapter + vehicle + year + variant + ECU combination.
 
 **Release gate:** No universal compatibility claim, no guaranteed repair instruction, and no "hardware tested" claim until the corresponding evidence is recorded.
+
+
+## Updated owner checklist — 2026-12-01
+
+The latest checklist supersedes earlier wording where it is more precise. Current state is assessed against checked-in Python code, not planned features.
+
+| Updated requirement | Status | Remaining acceptance work |
+|---|---|---|
+| Mode 01 40+ PID dashboard | **Partial / missing UI** | Existing small PID starter registry; expand validated definitions and build continuous dashboard. |
+| Mode 02 multi-frame selection | **Partial** | Frame 0 only; discover available frames, allow selection and validate response frame IDs. |
+| Mode 05 / 06 / 09 Cal ID, CVN, ECU name | **Missing / partial** | VIN Mode 09 PID 02 attempt exists; implement supported Mode 05/06 tests and Mode 09 PID 04/06 with ECU identity handling where specified. |
+| PID bitmaps 00/20/40/60 | **Partial** | Current supported live scan reads only 00/20/40; add 60 and continuation-bit logic. |
+| Manufacturer PID packs and ABS/SRS/TCM/BCM | **Missing** | Define sourced, vehicle-scoped PID packs separately from standard OBD; module scan requires manufacturer-specific addressing/protocol data. |
+| Active tests | **Missing** | Require exact vehicle support, explicit safety interlock and validated command definitions; not a generic safe OBD feature. |
+| Readiness / emissions screen | **Missing** | Implement Mode 01 PID 01/41 status parsing, readiness monitor bits and clear-after-reset caveats. |
+| Trip recording / graphs / CSV | **Missing** | Poll scheduler, timestamped persistence, graph UI and CSV export absent. |
+| Eco score / fuel / service reminders | **Missing** | Fuel/economy estimates need validated inputs and estimate labels; maintenance log/reminder module absent. |
+| Demo mode | **Missing** | Add deterministic recorded-session demo, clearly labelled simulated and isolated from real vehicle commands. |
+| SPP/BLE migration to obd_core | **Not migrated** | Existing scripts still use legacy service helpers; migrate behind compatibility tests before deleting old paths. |
+| ISO-TP multi-frame CAN | **Missing** | No robust ISO-TP segmentation/reassembly, flow-control or CAN addressing layer. |
+| User-visible protocol auto-detection | **Partial** | ATSP0 and ATDPN/ATDP queries exist; protocol result and detection state need consistent CLI/UI exposure. |
+| Robust adapter response parsing | **Partial** | Some status strings are handled; normalize line endings, headers, CAN frames, negative responses, BUFFER FULL and malformed/truncated payloads. |
+| Adapter compatibility matrix | **Missing** | Add evidence-based matrix for ELM327 clones, STN1110 and OBDLink families; distinguish protocol support from tested adapter firmware. |
+| BLE adapter presets and discovery | **Partial / missing presets** | Characteristic auto-discovery exists; HM-10, JDY-08, Vgate and OBDLink CX verified profiles/presets absent. |
+| Native Android pairing / BLE / SPP / permissions / APK | **Missing** | Python BLE script is not native Android support; Kotlin Bluetooth APIs, runtime permissions, lifecycle and signed APK build absent. |
+| PyInstaller builds | **Missing** | No reproducible Windows/macOS/Linux desktop packaging pipeline recorded. |
+| GUI screens and wizard | **Missing** | Current frontend is CLI; no connection wizard, dashboard, DTC, trip or vehicle-profile GUI. |
+| Two-wheeler compatibility | **Unverified** | Test exact model/year/variant/connector/ECU/adapter combinations; generic ELM label is insufficient. |
+| DTC DB schema / priority / merge / confidence | **Partial / missing** | Existing records and sources exist, but versioned schema, deterministic precedence, confidence semantics and migration are incomplete. |
+| Community dedupe / source reachability | **Partial / missing** | Current validator checks structure; duplicate detection, source URL validation and technical review workflow absent. |
+| Signed DB packs | **Missing** | No cryptographic signing, trusted-key management or signature verification. |
+| MIT / Apache NOTICE distribution | **Needs audit** | Verify bundled upstream license texts and NOTICE obligations before packaging/release. |
+| pyproject / Ruff / mypy CI | **Missing** | No complete standardized Python build, lint, type-check and CI gate. |
+| Hardware smoke-test script | **Missing** | Add safe read-only tool with adapter, protocol, VIN, supported PID and DTC checks; destructive Mode 04 must not run automatically. |
+| MockTransport / golden fixtures / property tests | **Partial** | Basic fake transport tests exist; reusable MockTransport, replay fixtures, property-based coverage and protocol golden sessions are still needed. |
+| Physical hardware acceptance | **Blocked / unverified** | No real vehicle + adapter test evidence is recorded. |
+| Privacy / accessibility / i18n | **Missing** | Local-first data policy, export/delete controls, accessible UI and Malayalam/Hindi/English localization absent. |
+| VIN-based vehicle identification | **Partial / missing** | VIN request attempt exists; robust multi-frame VIN extraction, decoding and confidence-scored matching absent. |
+| Unsupported vehicle / troubleshooting UX | **Missing** | Need clear unsupported/not-tested/adapter-incompatible states and guided troubleshooting. |
+
+### Updated implementation sequence
+
+**Phase A — engineering reliability (do first):**
+1. Add MockTransport and golden ELM response fixtures.
+2. Complete core parsing, PID bitmap continuation (00/20/40/60), protocol reporting and test coverage.
+3. Migrate SPP and BLE service logic to the shared core without breaking existing CLI behavior.
+4. Add ISO-TP reassembly and multi-frame VIN/Mode 09 parsing.
+
+**Phase B — standard OBD coverage:**
+5. Add Mode 05, 06, 09 metadata, readiness monitor parsing and multi-frame freeze-frame handling.
+6. Expand the PID registry from verified SAE definitions; keep unsupported/failed/unavailable distinct.
+7. Add safe demo/replay mode and read-only hardware smoke testing.
+
+**Phase C — user-facing product:**
+8. Build desktop GUI and dashboard, then trip recording, graphs, CSV and maintenance features.
+9. Build native Android Kotlin SPP/BLE and package APK.
+10. Add adapter presets/matrix and vehicle-profile evidence.
+
+**Phase D — data quality and release:**
+11. Version and validate DTC packs, deterministic merge, duplicate detection, source checks and signed packs.
+12. Add pyproject, Ruff, mypy, CI, PyInstaller workflows and license/NOTICE audit.
+13. Add privacy, accessibility, Malayalam/Hindi/English localization and troubleshooting.
+14. Complete physical hardware acceptance matrix before advertising support.
+
+**Priority decision:** Do not begin active tests or manufacturer module control until read-only transport, ISO-TP, vehicle-specific addressing and hardware safety validation are complete.
