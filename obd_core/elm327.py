@@ -15,7 +15,7 @@ class ELM327Config:
     command_timeout: float = 2.0
     init_retries: int = 2
     retry_backoff: float = 0.25
-    line_ending: bytes = b"\\r"
+    line_ending: bytes = b"\r"
     prompt: bytes = b">"
     echo_off: bool = True
     linefeeds_off: bool = True
