@@ -157,7 +157,7 @@ async def run(args) -> int:
         vin = await scanner.read_vin()
         print(f"VIN: {vin or 'Not provided by vehicle/adapter'}")
         codes, raw = await scanner.read_dtcs()
-        from ble_obd_services import read_dtc_mode, read_supported_live_data, clear_dtcs
+        from ble_obd_services import read_dtc_mode, read_supported_live_data, read_freeze_frame, clear_dtcs
         pending_codes, pending_raw = await read_dtc_mode(scanner, "pending")
         permanent_codes, permanent_raw = await read_dtc_mode(scanner, "permanent")
         print("\n=== PENDING DTCs (MODE 07) ===")
@@ -173,6 +173,15 @@ async def run(args) -> int:
                 print("No supported standard live PIDs were returned.")
         except Exception as exc:
             print(f"Live data unavailable: {exc}")
+        print("\n=== FREEZE FRAME (MODE 02, FRAME 0) ===")
+        try:
+            freeze = await read_freeze_frame(scanner, 0)
+            for pid, (label, value, _raw_response) in freeze.items():
+                print(f"{label}: {value if value is not None else 'Unavailable'} (PID 0x{pid:02X})")
+            if not freeze:
+                print("No freeze-frame data was returned for frame 0.")
+        except Exception as exc:
+            print(f"Freeze-frame data unavailable: {exc}")
         print("\n=== STORED DIAGNOSTIC TROUBLE CODES ===")
         if not codes:
             print("No decodable Mode 03 stored codes returned.")
