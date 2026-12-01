@@ -197,9 +197,11 @@ Native Android pairing, permissions and BLE app integration are not implemented 
 
 ## Diagnostic limitations
 
-- Current scanner reads stored Mode 03 codes only.
+- SPP and BLE scanners now request stored Mode 03, pending Mode 07 and permanent Mode 0A powertrain DTCs; they also query a limited set of supported standard Mode 01 live PIDs.
+- `--clear` sends Mode 04 only after the user types `CLEAR`; it may erase diagnostic evidence and reset readiness monitors. ECU/adapter confirmation varies and physical validation is pending.
+- Live PID support is currently a starter subset, not a 40+ PID interactive dashboard. Freeze-frame Mode 02, readiness/emissions screens, trip recording, performance calculations, CSV export, service reminders, demo mode and native Android UI are not implemented yet.
+- Manufacturer-specific PID libraries, ABS/SRS/TCM/BCM module scans and active tests are not implemented; these require validated vehicle-specific protocols and adapter capabilities.
 - VIN is attempted; vehicle details are not guessed when unavailable.
-- Pending/permanent DTCs, freeze-frame, live PIDs, manufacturer-specific module scans and code clearing are not implemented.
 - The database validator checks JSON structure, not technical truth. Every submitted record still needs source and human review.
 - The vehicle catalogue is a starter index and is not exhaustive. No manufacturer-specific DTC meanings are added without reliable vehicle-specific evidence.
 - Model selection filters matching database records; it cannot establish ECU compatibility or identify a model from VIN automatically yet.
