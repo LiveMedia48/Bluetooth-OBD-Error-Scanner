@@ -9,11 +9,11 @@ from obd_core.transport import TransportError, TransportTimeout
 
 class MockTransportTests(unittest.TestCase):
     def test_records_commands_and_returns_reply(self):
-        transport = MockTransport(["41 0C 1A F8\\r>"])
+        transport = MockTransport(["41 0C 1A F8\r>"])
         client = ELM327Client(transport)
         response = client.command("010C")
         self.assertEqual(response.raw, "41 0C 1A F8")
-        self.assertEqual(transport.writes, [b"010C\\r"])
+        self.assertEqual(transport.writes, [b"010C\r"])
 
     def test_empty_queue_times_out(self):
         with self.assertRaises(TransportTimeout):
