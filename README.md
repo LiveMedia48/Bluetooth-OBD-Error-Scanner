@@ -80,6 +80,24 @@ The scanner loads JSON files from `community_db/` automatically. Contributors ca
 
 **Data coverage warning:** The current built-in database is only a small generic OBD-II starter set. It is NOT a complete list of every Indian car, motorcycle, scooter, commercial vehicle, EV, ECU or manufacturer-specific fault code. Many motorcycles and some vehicles do not expose standard OBD-II DTCs through a generic ELM327 adapter. Manufacturer-specific codes require reliable service documentation or validated diagnostic evidence. Unknown or unverified codes must never be presented as confirmed repair instructions.
 
+## Reusable OBD core (initial foundation)
+
+A new `obd_core/` package is being introduced so frontends can share protocol logic:
+
+- `obd_core/transport.py`: byte-oriented transport contract and transport exceptions.
+- `obd_core/elm327.py`: serialized ELM command engine, initialization sequence, response status classification, adapter/protocol identification.
+- `obd_core/models.py`: frontend-independent typed diagnostic models.
+- `obd_core/modes.py`: initial standard DTC service helpers and supported-PID bitmap reader.
+- `tests/test_obd_core.py`: fake-transport unit tests for the initial core layer.
+
+**Migration status:** this is the first reusable-core foundation. The existing SPP/BLE CLI scripts have not yet been fully migrated to use it; their existing code paths remain in place. The current core transport contract is synchronous and must be adapted by platform-specific SPP/BLE transport implementations. ISO-TP reassembly, comprehensive adapter compatibility, robust multi-ECU handling and physical hardware validation are still outstanding.
+
+Run the core tests with:
+
+```bash
+python -m unittest tests.test_obd_core -v
+```
+
 ## Current scanner implementation
 
 ### Bluetooth Classic SPP
