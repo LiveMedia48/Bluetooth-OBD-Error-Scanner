@@ -95,7 +95,7 @@ A new `obd_core/` package is being introduced so frontends can share protocol lo
 Run the core tests with:
 
 ```bash
-python -m unittest tests.test_obd_core -v
+python -m unittest discover -s tests -p "test_obd_core.py" -v
 ```
 
 ## Current scanner implementation
