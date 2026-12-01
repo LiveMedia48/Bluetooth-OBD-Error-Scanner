@@ -85,6 +85,9 @@ The scanner loads JSON files from `community_db/` automatically. Contributors ca
 A new `obd_core/` package is being introduced so frontends can share protocol logic:
 
 - `obd_core/transport.py`: byte-oriented transport contract and transport exceptions.
+- `obd_core/testing.py`: deterministic MockTransport and JSON command/reply ReplayTransport for tests and demo sessions.
+- `tests/fixtures/elm_basic_session.json`: first golden ELM command/reply fixture.
+- `tests/test_obd_core_testing.py`: mock/replay transport tests.
 - `obd_core/elm327.py`: serialized ELM command engine, initialization sequence, response status classification, adapter/protocol identification.
 - `obd_core/models.py`: frontend-independent typed diagnostic models.
 - `obd_core/modes.py`: initial standard DTC service helpers and supported-PID bitmap reader.
@@ -95,7 +98,7 @@ A new `obd_core/` package is being introduced so frontends can share protocol lo
 Run the core tests with:
 
 ```bash
-python -m unittest discover -s tests -p "test_obd_core.py" -v
+python -m unittest discover -s tests -v
 ```
 
 ## Current scanner implementation
