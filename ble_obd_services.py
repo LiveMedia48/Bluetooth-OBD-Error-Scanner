@@ -35,6 +35,19 @@ async def clear_dtcs(scanner: Any) -> str:
         raise RuntimeError(f"Clear-DTC acknowledgement was not recognized: {response}")
     return response
 
+async def read_freeze_frame(scanner: Any, frame: int = 0):
+    if not 0 <= frame <= 0xFF:
+        raise ValueError("Freeze-frame number must be 0..255")
+    pids = (0x04, 0x05, 0x0C, 0x0D, 0x0F, 0x10, 0x11, 0x2F, 0x42)
+    result = {}
+    for pid in pids:
+        payload, response = await _payload(scanner, f"02{pid:02X}{frame:02X}", 0x42, 0.7)
+        if len(payload) < 3 or payload[0] != pid or payload[1] != frame:
+            continue
+        label = PID_DEFINITIONS.get(pid, (f"PID 0x{pid:02X}", "unknown"))[0]
+        result[pid] = (label, _decode_pid(pid, payload[2:]), response)
+    return result
+
 async def supported_pids(scanner: Any, base_pid: int = 0x00) -> set[int]:
     if base_pid not in (0x00, 0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0):
         raise ValueError("Supported PID base must be a 0x20 boundary")
