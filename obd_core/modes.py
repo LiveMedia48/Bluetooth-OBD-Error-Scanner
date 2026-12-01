@@ -9,11 +9,25 @@ from .models import DTC, OBDResponse
 
 
 def response_bytes(raw: str) -> bytes:
-    """Extract byte tokens from ELM text without parsing status words as hex."""
-    cleaned = raw.upper().replace("SEARCHING...", " ").replace(">", " ")
-    tokens = re.findall(r"(?<![A-Z0-9])[0-9A-F]{2}(?![A-Z0-9])", cleaned)
-    return bytes(int(token, 16) for token in tokens)
+    """Extract spaced or compact hexadecimal bytes from ELM responses."""
+    cleaned = raw.upper().replace("SEARCHING...", " ")
+    cleaned = cleaned.replace(">", " ")
 
+    result = bytearray()
+    for line in cleaned.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+
+        compact = re.sub(r"\\s+", "", line)
+        if compact and len(compact) % 2 == 0 and re.fullmatch(r"[0-9A-F]+", compact):
+            result.extend(bytes.fromhex(compact))
+            continue
+
+        tokens = re.findall(r"(?<![A-Z0-9])[0-9A-F]{2}(?![A-Z0-9])", line)
+        result.extend(int(token, 16) for token in tokens)
+
+    return bytes(result)
 
 def decode_dtc_payload(payload: bytes, status: str = "stored") -> list[DTC]:
     codes: list[DTC] = []
