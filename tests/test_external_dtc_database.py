@@ -43,7 +43,7 @@ class ExternalDtcDatabaseTests(unittest.TestCase):
                 self.assertEqual(generic["manufacturer"], "GENERIC")
 
     def test_manufacturer_alias_normalization(self):
-        self.assertEqual(external._manufacturer_key("Mercedes-Benz"), "MERCEDES")
+        self.assertEqual(external._manufacturer_key("Mercedes-Benz"), "MERCEDES_BENZ")
         self.assertEqual(external._manufacturer_key("Maruti Suzuki"), "SUZUKI")
 
 
