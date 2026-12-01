@@ -2,30 +2,46 @@
 """Local browser dashboard for live OBD-II monitoring over SPP serial adapters.
 
 The HTTP server binds to localhost by default. Vehicle values are read from the
-connected ECU; unsupported or unavailable PIDs are omitted, never simulated.
+connected ECU; unsupported or unavailable PIDs are never simulated.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 from obd_scanner import ELM327
-from obd_services import read_dtc_mode, read_live_pid, read_supported_live_data
+from obd_services import (
+    PID_DEFINITIONS,
+    read_dtc_mode,
+    read_freeze_frame,
+    read_live_pid,
+    read_supported_live_data,
+)
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
+HISTORY_LIMIT = 120
 
 
 class DashboardSession:
-    def __init__(self, baudrate: int = 38400, refresh_seconds: float = 1.5):
+    def __init__(
+        self,
+        baudrate: int = 38400,
+        refresh_seconds: float = 1.5,
+        history_limit: int = HISTORY_LIMIT,
+    ):
         self.baudrate = baudrate
         self.refresh_seconds = max(0.5, refresh_seconds)
+        self.history_limit = max(2, history_limit)
         self.lock = threading.RLock()
         self.scanner: ELM327 | None = None
+        self.history: dict[int, list[dict[str, float | int]]] = {}
         self.state: dict[str, Any] = {
             "connected": False,
             "connection_type": None,
@@ -35,12 +51,46 @@ class DashboardSession:
             "protocol": None,
             "dtcs": [],
             "live_data": [],
+            "history": {},
+            "history_limit": self.history_limit,
             "last_update": None,
             "error": None,
         }
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._monitor, daemon=True)
         self._thread.start()
+
+    @staticmethod
+    def _unit_for_pid(pid: int) -> str:
+        return PID_DEFINITIONS.get(pid, ("Unknown", "unknown"))[1]
+
+    def _make_live_item(
+        self, pid: int, label: str, value: float | int | str, timestamp: float
+    ) -> dict[str, Any]:
+        return {
+            "pid": pid,
+            "label": label,
+            "value": value,
+            "unit": self._unit_for_pid(pid),
+            "updated_at": timestamp,
+        }
+
+    def _record_live_data(
+        self, values: dict[int, tuple[str, float | int | str | None, str]]
+    ) -> None:
+        timestamp = time.time()
+        live_data = []
+        for pid, (label, value, _raw) in sorted(values.items()):
+            if value is None:
+                continue
+            live_data.append(self._make_live_item(pid, label, value, timestamp))
+            samples = self.history.setdefault(pid, [])
+            samples.append({"timestamp": timestamp, "value": value})
+            if len(samples) > self.history_limit:
+                del samples[:-self.history_limit]
+        self.state["live_data"] = live_data
+        self.state["history"] = {str(pid): list(samples) for pid, samples in self.history.items()}
+        self.state["last_update"] = timestamp
 
     def ports(self) -> list[dict[str, str]]:
         try:
@@ -59,7 +109,6 @@ class DashboardSession:
         try:
             candidate.initialize()
             info = candidate.identify_adapter()
-            # Probe the ECU before reporting a vehicle connection.
             initial_live = read_supported_live_data(candidate)
             stored, _ = read_dtc_mode(candidate, "stored")
             pending, _ = read_dtc_mode(candidate, "pending")
@@ -68,14 +117,10 @@ class DashboardSession:
                 vin = candidate.read_vin()
             except Exception:
                 vin = None
-            supported = [
-                {"pid": pid, "label": label, "value": value}
-                for pid, (label, value, _raw) in initial_live.items()
-                if value is not None
-            ]
             with self.lock:
                 old = self.scanner
                 self.scanner = candidate
+                self.history.clear()
                 self.state.update({
                     "connected": True,
                     "connection_type": "Bluetooth Classic SPP / serial",
@@ -84,10 +129,10 @@ class DashboardSession:
                     "vin": vin,
                     "protocol": info.get("protocol"),
                     "dtcs": sorted(set(stored + pending + permanent)),
-                    "live_data": supported,
-                    "last_update": time.time(),
+                    "history": {},
                     "error": None,
                 })
+                self._record_live_data(initial_live)
             if old:
                 old.close()
             return self.snapshot()
@@ -103,15 +148,35 @@ class DashboardSession:
                 "connection_type": None,
                 "port": None,
                 "live_data": [],
+                "history": {},
                 "last_update": None,
             })
+            self.history.clear()
         if scanner:
             scanner.close()
         return self.snapshot()
 
+    def freeze_frame(self, frame: int = 0) -> dict[str, Any]:
+        if not 0 <= frame <= 0xFF:
+            raise ValueError("Freeze-frame number must be 0..255")
+        with self.lock:
+            if not self.scanner or not self.state["connected"]:
+                raise RuntimeError("Connect to a vehicle ECU before reading freeze-frame data.")
+            result = read_freeze_frame(self.scanner, frame)
+            timestamp = time.time()
+            return {
+                "frame": frame,
+                "timestamp": timestamp,
+                "data": [
+                    self._make_live_item(pid, label, value, timestamp)
+                    for pid, (label, value, _raw) in sorted(result.items())
+                    if value is not None
+                ],
+            }
+
     def snapshot(self) -> dict[str, Any]:
         with self.lock:
-            return dict(self.state)
+            return copy.deepcopy(self.state)
 
     def _monitor(self) -> None:
         while not self._stop.is_set():
@@ -121,13 +186,11 @@ class DashboardSession:
                 pids = [item["pid"] for item in self.state["live_data"]]
                 if scanner:
                     try:
-                        refreshed = []
+                        refreshed = {}
                         for pid in pids:
-                            label, value, _raw = read_live_pid(scanner, pid)
-                            if value is not None:
-                                refreshed.append({"pid": pid, "label": label, "value": value})
-                        self.state["live_data"] = refreshed
-                        self.state["last_update"] = time.time()
+                            label, value, raw = read_live_pid(scanner, pid)
+                            refreshed[pid] = (label, value, raw)
+                        self._record_live_data(refreshed)
                         self.state["error"] = None
                     except Exception as exc:
                         self.state["error"] = str(exc)
@@ -137,6 +200,8 @@ class DashboardSession:
                         finally:
                             self.scanner = None
                             self.state["live_data"] = []
+                            self.state["history"] = {}
+                            self.history.clear()
             elapsed = time.monotonic() - started
             self._stop.wait(max(0.1, self.refresh_seconds - elapsed))
 
@@ -164,11 +229,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self._send(status, json.dumps(data).encode("utf-8"), "application/json; charset=utf-8")
 
     def do_GET(self) -> None:
-        if self.path == "/api/status":
+        parsed = urlsplit(self.path)
+        if parsed.path == "/api/status":
             self._json(200, self.session.snapshot())
-        elif self.path == "/api/ports":
+        elif parsed.path == "/api/ports":
             self._json(200, {"ports": self.session.ports()})
-        elif self.path in ("/", "/index.html"):
+        elif parsed.path == "/api/freeze-frame":
+            try:
+                params = parse_qs(parsed.query)
+                frame = int(params.get("frame", ["0"])[0])
+                self._json(200, self.session.freeze_frame(frame))
+            except Exception as exc:
+                self._json(400, {"error": str(exc)})
+        elif parsed.path in ("/", "/index.html"):
             try:
                 self._send(200, (WEB_ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
             except OSError:
@@ -177,12 +250,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(404, {"error": "Not found"})
 
     def do_POST(self) -> None:
-        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._json(400, {"error": "Invalid Content-Length"})
+            return
         if length > 8192:
             self._json(413, {"error": "Request too large"})
             return
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
+            if not isinstance(payload, dict):
+                raise ValueError("JSON request body must be an object.")
             if self.path == "/api/connect":
                 result = self.session.connect(str(payload.get("port", "")))
             elif self.path == "/api/disconnect":
