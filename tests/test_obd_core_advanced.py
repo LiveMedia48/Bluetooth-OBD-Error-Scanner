@@ -56,7 +56,7 @@ class AdvancedModeDecoderTests(unittest.TestCase):
 
     def test_response_bytes_spaced_hex_and_status_text(self):
         self.assertEqual(
-            response_bytes("SEARCHING...\\r41 0C 1A F8>"),
+            response_bytes("SEARCHING...\r41 0C 1A F8>"),
             bytes.fromhex("41 0C 1A F8"),
         )
 
