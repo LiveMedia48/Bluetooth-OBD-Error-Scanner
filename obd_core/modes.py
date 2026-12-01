@@ -63,3 +63,41 @@ def supported_pid_bitmap(client: ELM327Client, base: int = 0x00) -> set[int]:
             bitmap = int.from_bytes(raw[index + 2:index + 6], "big")
             return {base + bit + 1 for bit in range(32) if bitmap & (1 << (31 - bit))}
     return set()
+
+# ---------------------------------------------------------------------------
+# Mode 09 PID 02 VIN and Mode 02 Freeze Frame decoders
+# ---------------------------------------------------------------------------
+
+_VIN_CHARS = set(b"0123456789ABCDEFGHJKLMNPRSTUVWXYZ")
+
+
+def decode_vin_payload(payload: bytes) -> str | None:
+    """Decode and validate a 17-character VIN from a Mode 09 PID 02 reply."""
+    if payload.startswith(b"\\x49\\x02"):
+        payload = payload[2:]
+
+    # Mode 09 PID 02 includes a message/frame count before the VIN.
+    if len(payload) == 18 and payload[0] == 1:
+        payload = payload[1:]
+
+    if len(payload) != 17 or any(char not in _VIN_CHARS for char in payload):
+        return None
+    return payload.decode("ascii")
+
+
+def decode_freeze_frame_payload(
+    payload: bytes,
+    pid: int,
+    frame: int = 0,
+) -> bytes | None:
+    """Validate a Mode 02 reply and return its data bytes."""
+    if not 0 <= pid <= 0xFF:
+        raise ValueError("PID must be between 0 and 255")
+    if not 0 <= frame <= 0xFF:
+        raise ValueError("Frame must be between 0 and 255")
+    if len(payload) < 3:
+        return None
+    if payload[0] != 0x42 or payload[1] != pid or payload[2] != frame:
+        return None
+    return payload[3:] or None
+
