@@ -13,6 +13,7 @@ import sqlite3
 import tempfile
 import urllib.error
 import urllib.request
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,7 @@ def _connect_readonly(path: Path, timeout: float = 5.0) -> sqlite3.Connection:
 
 def _valid_database(path: Path) -> bool:
     try:
-        with _connect_readonly(path) as conn:
+        with closing(_connect_readonly(path)) as conn:
             row = conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='dtc_definitions'"
             ).fetchone()
@@ -98,7 +99,7 @@ def lookup_external_code(code: str, make: str | None = None) -> dict[str, Any] |
     normalized = code.strip().upper()
     manufacturer = _manufacturer_key(make)
     try:
-        with _connect_readonly(path, timeout=5) as conn:
+        with closing(_connect_readonly(path, timeout=5)) as conn:
             conn.row_factory = sqlite3.Row
             if manufacturer:
                 row = conn.execute(
