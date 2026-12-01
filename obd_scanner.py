@@ -19,9 +19,12 @@ from vehicle_catalog import list_categories, list_makes, list_models, find_vehic
 
 try:
     import serial
-    from serial.tools import list_ports
 except ImportError:
     serial = None
+
+try:
+    from serial.tools import list_ports
+except ImportError:
     list_ports = None
 
 # SAE J2012 powertrain DTC descriptions. This is a starter subset; unknown
@@ -75,8 +78,24 @@ def clean_hex_response(response: str) -> bytes:
 class ELM327:
     def __init__(self, port: str, baudrate: int = 38400, timeout: float = 2.0):
         if serial is None:
-            raise RuntimeError("pyserial is missing. Install it with: python -m pip install -r requirements.txt")
-        self.connection = serial.Serial(port, baudrate=baudrate, timeout=timeout, write_timeout=timeout)
+            raise RuntimeError(
+                "pyserial module could not be imported. Try: "
+                "python -m pip install --force-reinstall pyserial"
+            )
+        import os as _os
+        if port and not port.upper().startswith("COM") and not _os.path.exists(port):
+            raise RuntimeError(
+                f"Port '{port}' does not exist on this system.\n"
+                "  -> Android/Termux: /dev/rfcomm0 needs root to create.\n"
+                "  -> Linux: sudo rfcomm bind 0 <MAC> 1\n"
+                "  -> Windows: Device Manager -> COM ports"
+            )
+        try:
+            self.connection = serial.Serial(
+                port, baudrate=baudrate, timeout=timeout, write_timeout=timeout
+            )
+        except serial.SerialException as e:
+            raise RuntimeError(f"could not open port '{port}': {e}") from e
 
     def close(self) -> None:
         if self.connection and self.connection.is_open:
