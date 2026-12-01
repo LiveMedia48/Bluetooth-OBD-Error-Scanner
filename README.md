@@ -2,6 +2,10 @@
 
 A cross-platform OBD-II diagnostic project for compatible Bluetooth ELM327-style adapters. The intended workflow is to connect first, identify the adapter/protocol, read supported vehicle data and DTCs, then show code explanations and diagnostic checks.
 
+## Full product requirements
+
+The complete requested target scope (diagnostics, freeze frame, live dashboard, trip analytics, advanced modules, Android, offline/local data and validation gates) is documented in [`docs/FULL_PRODUCT_SPEC.md`](docs/FULL_PRODUCT_SPEC.md). This is a target specification; the implementation status and hardware limitations below remain authoritative. Features are not considered complete until code, tests and supported hardware behavior are verified.
+
 ## India vehicle manufacturer and model catalogue
 
 - Catalogue file: `data/vehicle_catalog.json`
