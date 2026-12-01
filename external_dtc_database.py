@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -21,9 +22,15 @@ DB_URL = "https://raw.githubusercontent.com/Wal33D/dtc-database/main/data/dtc_co
 USER_AGENT = "LiveMedia48-Bluetooth-OBD-Error-Scanner/1.0"
 
 
+def _connect_readonly(path: Path, timeout: float = 5.0) -> sqlite3.Connection:
+    """Open a SQLite database read-only using a correctly escaped file URI."""
+    uri = path.resolve().as_uri() + "?mode=ro"
+    return sqlite3.connect(uri, uri=True, timeout=timeout)
+
+
 def _valid_database(path: Path) -> bool:
     try:
-        with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        with _connect_readonly(path) as conn:
             row = conn.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='dtc_definitions'"
             ).fetchone()
@@ -31,7 +38,7 @@ def _valid_database(path: Path) -> bool:
                 return False
             count = conn.execute("SELECT COUNT(*) FROM dtc_definitions").fetchone()[0]
             return count > 1000
-    except (sqlite3.Error, OSError):
+    except (sqlite3.Error, OSError, ValueError):
         return False
 
 
@@ -45,7 +52,9 @@ def ensure_database(timeout: int = 45) -> Path | None:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             if response.status != 200:
                 return None
-            fd, temp_name = tempfile.mkstemp(prefix="dtc-", suffix=".db", dir=str(DB_PATH.parent))
+            fd, temp_name = tempfile.mkstemp(
+                prefix="dtc-", suffix=".db", dir=str(DB_PATH.parent)
+            )
             os.close(fd)
             temp_path = Path(temp_name)
             try:
@@ -62,7 +71,7 @@ def ensure_database(timeout: int = 45) -> Path | None:
                 if temp_path.exists():
                     temp_path.unlink()
         return DB_PATH
-    except (OSError, sqlite3.Error, urllib.error.URLError, TimeoutError):
+    except (OSError, sqlite3.Error, urllib.error.URLError, TimeoutError, ValueError):
         return None
 
 
@@ -76,7 +85,6 @@ def _manufacturer_key(make: str | None) -> str | None:
         "MAHINDRA & MAHINDRA": "MAHINDRA",
         "VW": "VOLKSWAGEN",
         "MERCEDES BENZ": "MERCEDES",
-        "MERCEDES-BENZ": "MERCEDES",
     }
     key = " ".join(make.strip().upper().replace("-", " ").split())
     return aliases.get(key, key)
@@ -90,7 +98,7 @@ def lookup_external_code(code: str, make: str | None = None) -> dict[str, Any] |
     normalized = code.strip().upper()
     manufacturer = _manufacturer_key(make)
     try:
-        with sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5) as conn:
+        with _connect_readonly(path, timeout=5) as conn:
             conn.row_factory = sqlite3.Row
             if manufacturer:
                 row = conn.execute(
@@ -116,6 +124,6 @@ def lookup_external_code(code: str, make: str | None = None) -> dict[str, Any] |
                     (normalized,),
                 ).fetchone()
                 return dict(row) if row else None
-    except sqlite3.Error:
+    except (sqlite3.Error, OSError, ValueError):
         return None
     return None
