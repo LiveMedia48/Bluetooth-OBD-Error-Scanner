@@ -33,7 +33,7 @@ class DtcDatabaseTests(unittest.TestCase):
                 }]
             }), encoding="utf-8")
             with patch.object(dtc_database, "BUILTIN_FILE", builtin), \
-                 unittest.mock.patch.object(dtc_database, "COMMUNITY_DIR", community):
+                 patch.object(dtc_database, "COMMUNITY_DIR", community):
                 database, warnings = load_database()
                 self.assertNotIn("P0301", database)
                 self.assertTrue(any("vehicle_scope must be an object" in item for item in warnings))
