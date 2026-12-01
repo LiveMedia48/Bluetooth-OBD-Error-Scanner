@@ -157,6 +157,22 @@ async def run(args) -> int:
         vin = await scanner.read_vin()
         print(f"VIN: {vin or 'Not provided by vehicle/adapter'}")
         codes, raw = await scanner.read_dtcs()
+        from ble_obd_services import read_dtc_mode, read_supported_live_data, clear_dtcs
+        pending_codes, pending_raw = await read_dtc_mode(scanner, "pending")
+        permanent_codes, permanent_raw = await read_dtc_mode(scanner, "permanent")
+        print("\n=== PENDING DTCs (MODE 07) ===")
+        print(", ".join(pending_codes) if pending_codes else f"No pending codes returned: {pending_raw}")
+        print("\n=== PERMANENT DTCs (MODE 0A) ===")
+        print(", ".join(permanent_codes) if permanent_codes else f"No permanent codes returned: {permanent_raw}")
+        print("\n=== LIVE DATA (SUPPORTED MODE 01 PIDs) ===")
+        try:
+            live_data = await read_supported_live_data(scanner)
+            for pid, (label, value, _raw_response) in live_data.items():
+                print(f"{label}: {value if value is not None else 'Unavailable'} (PID 0x{pid:02X})")
+            if not live_data:
+                print("No supported standard live PIDs were returned.")
+        except Exception as exc:
+            print(f"Live data unavailable: {exc}")
         print("\n=== STORED DIAGNOSTIC TROUBLE CODES ===")
         if not codes:
             print("No decodable Mode 03 stored codes returned.")
@@ -189,6 +205,12 @@ async def run(args) -> int:
                 print(f"Suggested checks: {checks}")
             else:
                 print("Meaning: Not in the India DTC database; no unverified description is shown.")
+        if args.clear:
+            print("\nWARNING: Mode 04 may erase diagnostic evidence and reset readiness monitors.")
+            if input("Type CLEAR to confirm: ").strip() == "CLEAR":
+                print("Clear request:", await clear_dtcs(scanner))
+            else:
+                print("Clear request cancelled.")
         print("\nA code indicates a detected condition, not automatic proof of a failed part.")
         return 0
 
@@ -197,6 +219,7 @@ def main():
     parser = argparse.ArgumentParser(description="Scan stored OBD-II codes through a BLE ELM-compatible adapter.")
     parser.add_argument("--address", help="BLE device address/name; omit to scan and select")
     parser.add_argument("--scan-seconds", type=float, default=8.0)
+    parser.add_argument("--clear", action="store_true", help="Request Mode 04 clear after scan; requires typing CLEAR")
     parser.add_argument("--write-uuid", help="GATT characteristic UUID used to write ELM commands")
     parser.add_argument("--notify-uuid", help="GATT characteristic UUID used for adapter responses")
     parser.add_argument("--list-makes", action="store_true", help="List manufacturers in the India vehicle catalogue")
