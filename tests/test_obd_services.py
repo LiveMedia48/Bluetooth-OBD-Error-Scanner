@@ -1,6 +1,6 @@
 import unittest
 
-from obd_services import clear_dtcs, read_dtc_mode, read_live_pid, _decode_pid
+from obd_services import clear_dtcs, read_dtc_mode, read_live_pid, read_freeze_frame, _decode_pid
 
 class FakeScanner:
     def __init__(self, responses):
@@ -31,6 +31,12 @@ class OBDServiceTests(unittest.TestCase):
 
     def test_coolant_temperature_scaling(self):
         self.assertEqual(_decode_pid(0x05, bytes([90])), 50)
+
+    def test_freeze_frame_rpm(self):
+        scanner = FakeScanner({"020C00": "42 0C 00 1A F8"})
+        frame = read_freeze_frame(scanner, 0)
+        self.assertEqual(frame[0x0C][0], "Engine RPM")
+        self.assertEqual(frame[0x0C][1], 1726.0)
 
     def test_clear_requires_positive_ack(self):
         scanner = FakeScanner({"04": "44"})
