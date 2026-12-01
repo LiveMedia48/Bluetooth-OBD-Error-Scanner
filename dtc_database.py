@@ -52,7 +52,13 @@ def load_database() -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
                 continue
             normalized = dict(record)
             normalized["code"] = code
-            normalized.setdefault("vehicle_scope", {"market": ["IN"], "make": ["*"], "model": ["*"], "year": ["*"], "engine": ["*"]})
+            scope = normalized.get("vehicle_scope")
+            if scope is None:
+                scope = {"market": ["IN"], "make": ["*"], "model": ["*"], "year": ["*"], "engine": ["*"]}
+            if not isinstance(scope, dict):
+                warnings.append(f"{label}: vehicle_scope must be an object")
+                continue
+            normalized["vehicle_scope"] = scope
             normalized.setdefault("verification_status", "community_review_required")
             normalized.setdefault("source", [])
             database.setdefault(code, []).append(normalized)
@@ -70,6 +76,8 @@ def lookup_code(code: str, make: str | None = None, model: str | None = None,
                  "year": str(year) if year is not None else None, "engine": engine}
     for item in records:
         scope = item.get("vehicle_scope", {})
+        if not isinstance(scope, dict):
+            continue
         applicable = True
         for field, value in requested.items():
             if value is None:
@@ -77,7 +85,11 @@ def lookup_code(code: str, make: str | None = None, model: str | None = None,
             allowed = scope.get(field, ["*"])
             if isinstance(allowed, str):
                 allowed = [allowed]
-            if "*" not in allowed and value.casefold() not in [str(x).casefold() for x in allowed]:
+            if not isinstance(allowed, list):
+                applicable = False
+                break
+            normalized_allowed = [str(x).casefold() for x in allowed]
+            if "*" not in normalized_allowed and value.casefold() not in normalized_allowed:
                 applicable = False
                 break
         if applicable:
@@ -85,6 +97,8 @@ def lookup_code(code: str, make: str | None = None, model: str | None = None,
     # Exact vehicle-specific records first, then generic wildcard records.
     def specificity(item):
         scope = item.get("vehicle_scope", {})
+        if not isinstance(scope, dict):
+            return 0
         return sum(1 for field in ("make", "model", "year", "engine") if scope.get(field, ["*"]) not in (["*"], "*"))
     return sorted(matched, key=specificity, reverse=True)
 
