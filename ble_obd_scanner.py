@@ -19,6 +19,7 @@ except ImportError:
 
 from obd_scanner import DTC_DESCRIPTIONS, clean_hex_response, decode_dtc_bytes
 from dtc_database import lookup_code
+from external_dtc_database import lookup_external_code
 from vehicle_catalog import list_categories, list_makes, list_models, find_vehicle
 
 
@@ -163,6 +164,7 @@ async def run(args) -> int:
         for code in codes:
             print(f"\n{code}")
             records = lookup_code(code, make=args.make, model=args.model, year=args.year, engine=args.engine, market="IN")
+            external = lookup_external_code(code, args.make) if not records else None
             if records:
                 for record in records:
                     print("Meaning:", record.get("description"))
@@ -176,6 +178,11 @@ async def run(args) -> int:
                     for item in record.get("repair_guidance", []): print("Repair guidance:", item)
                     for source in record.get("source", []):
                         if isinstance(source, dict): print("Source:", source.get("title", "Reference"), source.get("url", ""))
+            elif external:
+                print("Meaning:", external.get("description", "Description unavailable"))
+                print("Database manufacturer:", external.get("manufacturer") or "Generic")
+                print("Database source: Wal33D/dtc-database (MIT; external dataset)")
+                print("Applicability: code definition only; exact model/year and repair procedure not verified")
             elif code in DTC_DESCRIPTIONS:
                 title, checks = DTC_DESCRIPTIONS[code]
                 print(f"Meaning: {title}")
