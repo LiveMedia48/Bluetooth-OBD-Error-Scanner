@@ -87,7 +87,7 @@ _VIN_CHARS = set(b"0123456789ABCDEFGHJKLMNPRSTUVWXYZ")
 
 def decode_vin_payload(payload: bytes) -> str | None:
     """Decode and validate a 17-character VIN from a Mode 09 PID 02 reply."""
-    if payload.startswith(b"\\x49\\x02"):
+    if payload.startswith(b"\x49\x02"):
         payload = payload[2:]
 
     # Mode 09 PID 02 includes a message/frame count before the VIN.
