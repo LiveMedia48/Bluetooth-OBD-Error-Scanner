@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>OBD Live Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111d2e;--panel2:#17263a;--line:#263951;--text:#edf4ff;--muted:#91a4bd;--cyan:#42d6d0;--green:#63e6a5;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17324a 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-size:22px;font-weight:750;letter-spacing:.3px}.sub,.muted{color:var(--muted);font-size:13px}.status{border:1px solid var(--line);border-radius:30px;padding:8px 13px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8898ad;margin-right:7px}.connected .dot{background:var(--green);box-shadow:0 0 12px var(--green)}
+.panel{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:17px;box-shadow:0 12px 35px #0002}.connect{display:flex;gap:10px;flex-wrap:wrap;align-items:center}select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit}select{flex:1;min-width:200px}button{cursor:pointer;font-weight:650}button.primary{background:#0c7779;border-color:#159b9d}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}.metric{background:#0b1727;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:118px}.metric .name{font-size:12px;color:var(--muted)}.metric .value{font-size:30px;font-weight:750;margin-top:9px;letter-spacing:-1px}.unit{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.section-title{font-size:15px;font-weight:700;margin:0 0 12px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.vin{font-size:15px;word-break:break-all;color:var(--cyan)}.codes{display:flex;flex-wrap:wrap;gap:8px}.code{background:#39202a;color:#ffb4b4;border:1px solid #70404a;border-radius:8px;padding:7px 10px;font-weight:700}.empty{color:var(--muted);font-size:13px}.error{color:var(--red);font-size:13px;margin-top:10px}.foot{padding:18px 2px;color:var(--muted);font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><div class="brand">OBD <span style="color:var(--cyan)">LIVE</span></div><div class="sub">Vehicle diagnostics · Local browser dashboard</div></div>
+ <div id="status" class="status"><span class="dot"></span>Not connected</div>
+</header>
+<section class="panel">
+ <div class="row"><h2 class="section-title">Adapter connection</h2><span class="muted" id="transport">SPP / Serial</span></div>
+ <div class="connect"><select id="ports"><option value="">Loading serial ports…</option></select><button id="scan">Refresh ports</button><button id="connect" class="primary">Connect</button><button id="disconnect" disabled>Disconnect</button></div>
+ <div id="message" class="muted" style="margin-top:11px">Pair your Bluetooth Classic OBD adapter in the operating system first.</div>
+ <div id="error" class="error"></div>
+</section>
+<section class="panel">
+ <div class="row"><h2 class="section-title">Live engine data</h2><span class="muted" id="updated">Waiting for ECU</span></div>
+ <div id="metrics" class="grid"><div class="empty">Connect an OBD adapter and vehicle ECU to view supported live values.</div></div>
+</section>
+<section class="panel">
+ <h2 class="section-title">Vehicle information</h2>
+ <div class="muted">VIN</div><div class="vin" id="vin">Not available</div>
+ <div class="muted" style="margin-top:12px">ECU protocol</div><div id="protocol">—</div>
+ <div class="muted" style="margin-top:12px">Adapter</div><div id="adapter">—</div>
+</section>
+<section class="panel">
+ <h2 class="section-title">Diagnostic trouble codes</h2>
+ <div id="codes" class="codes"><span class="empty">No scan results yet.</span></div>
+</section>
+<div class="foot">Live values are read from supported ECU PIDs. Unsupported values are not fabricated. Vehicle and adapter compatibility varies. This dashboard's initial release supports SPP serial adapters; BLE dashboard connectivity is a separate implementation step.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,options={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...options});const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');return data}
+async function ports(){try{const data=await api('/api/ports');$('ports').innerHTML='';if(!data.ports.length){$('ports').add(new Option('No serial ports found',''));return}data.ports.forEach(p=>$('ports').add(new Option(p.device+' — '+p.description,p.device)))}catch(e){$('error').textContent=e.message}}
+function render(s){$('status').classList.toggle('connected',!!s.connected);$('status').innerHTML='<span class="dot"></span>'+(s.connected?'OBD connected':'Not connected');$('connect').disabled=!!s.connected;$('disconnect').disabled=!s.connected;$('ports').disabled=!!s.connected;$('message').textContent=s.connected?'Connected to '+s.port+' · '+(s.connection_type||''):'Pair your Bluetooth Classic OBD adapter in the operating system first.';$('vin').textContent=s.vin||'Not provided by vehicle/adapter';$('protocol').textContent=s.protocol||'Not reported';$('adapter').textContent=s.adapter||'—';$('error').textContent=s.error||'';
+const metrics=s.live_data||[];$('metrics').innerHTML=metrics.length?metrics.map(m=>'<div class="metric"><div class="name">'+escapeHtml(m.label)+'</div><div class="value">'+escapeHtml(String(m.value))+'</div><div class="unit">PID 0x'+Number(m.pid).toString(16).padStart(2,'0').toUpperCase()+'</div></div>').join():'<div class="empty">No supported live PIDs returned by the ECU.</div>';
+$('codes').innerHTML=s.dtcs?.length?s.dtcs.map(c=>'<span class="code">'+escapeHtml(c)+'</span>').join():'<span class="empty">No DTCs returned, or the ECU did not report codes.</span>';
+$('updated').textContent=s.last_update?'Updated '+new Date(s.last_update*1000).toLocaleTimeString():'Waiting for ECU'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('scan').onclick=ports;
+$('connect').onclick=async()=>{try{$('error').textContent='Connecting…';const s=await api('/api/connect',{method:'POST',body:JSON.stringify({port:$('ports').value})});render(s)}catch(e){$('error').textContent=e.message}};
+$('disconnect').onclick=async()=>{try{render(await api('/api/disconnect',{method:'POST',body:'{}'}))}catch(e){$('error').textContent=e.message}};
+async function refresh(){try{render(await api('/api/status'))}catch(e){$('error').textContent=e.message}}
+ports();refresh();setInterval(refresh,1000);
+</script>
+</body>
+</html>
