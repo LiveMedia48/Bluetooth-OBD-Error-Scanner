@@ -1,0 +1,5 @@
+[
+  {"command": "ATI", "response": "ELM327 v1.5\\r>"},
+  {"command": "ATDP", "response": "AUTO, ISO 15765-4 (CAN 11/500)\\r>"},
+  {"command": "010C", "response": "41 0C 1A F8\\r>"}
+]
