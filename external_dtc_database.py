@@ -85,7 +85,7 @@ def _manufacturer_key(make: str | None) -> str | None:
         "TATA MOTORS": "TATA",
         "MAHINDRA & MAHINDRA": "MAHINDRA",
         "VW": "VOLKSWAGEN",
-        "MERCEDES BENZ": "MERCEDES_BENZ",
+        "MERCEDES BENZ": "MERCEDES",
     }
     key = " ".join(make.strip().upper().replace("-", " ").split())
     return aliases.get(key, key)
