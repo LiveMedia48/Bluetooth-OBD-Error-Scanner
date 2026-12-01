@@ -50,7 +50,11 @@ class DashboardSessionTests(unittest.TestCase):
     def test_freeze_frame_returns_unit_aware_ecu_values(self):
         session = DashboardSession(refresh_seconds=0.5)
         try:
-            session.scanner = object()
+            class FakeScanner:
+                def close(self):
+                    pass
+
+            session.scanner = FakeScanner()
             session.state["connected"] = True
             with patch.object(
                 web_dashboard,
