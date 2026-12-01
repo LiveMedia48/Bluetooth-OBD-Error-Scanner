@@ -75,7 +75,7 @@ def clear_dtcs(scanner: Any) -> str:
     upper = response.upper()
     if "?" in upper or "ERROR" in upper or "UNABLE" in upper or "CAN ERROR" in upper:
         raise RuntimeError(f"ECU did not confirm clear-DTC request: {response}")
-    if b"\\x44" not in clean_hex_response(response):
+    if b"\x44" not in clean_hex_response(response):
         # ELM may display a plain OK for adapters that hide protocol bytes.
         if "OK" not in upper:
             raise RuntimeError(f"Clear-DTC acknowledgement was not recognized: {response}")
