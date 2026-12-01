@@ -16,7 +16,7 @@ class FakeTransport:
         value = self.replies.pop(0)
         if isinstance(value, Exception):
             raise value
-        return value.encode("ascii")
+        return value if isinstance(value, bytes) else value.encode("ascii")
     def close(self):
         pass
 
