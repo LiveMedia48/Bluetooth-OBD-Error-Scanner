@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import dtc_database
@@ -31,7 +32,7 @@ class DtcDatabaseTests(unittest.TestCase):
                     "vehicle_scope": "not-an-object"
                 }]
             }), encoding="utf-8")
-            with unittest.mock.patch.object(dtc_database, "BUILTIN_FILE", builtin), \
+            with patch.object(dtc_database, "BUILTIN_FILE", builtin), \
                  unittest.mock.patch.object(dtc_database, "COMMUNITY_DIR", community):
                 database, warnings = load_database()
                 self.assertNotIn("P0301", database)
